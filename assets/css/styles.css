@@ -70,6 +70,120 @@ html {
   }
 }
 
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   DOSSIER DE ARCHIVOS ORIGINALES (.DOCX / .PDF) — PROTOCOLO FÁCIL VISIBILIDAD
+   ========================================================================== */
+.dossier-box {
+  background-color: var(--bg-surface);
+  border-color: var(--brand-accent);
+}
+
+.dossier-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.15rem;
+  margin-top: 1.15rem;
+}
+
+.dossier-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 1.2rem 1.3rem;
+  background-color: var(--bg-surface-soft);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dossier-card--docx {
+  border-left: 5px solid var(--brand-primary);
+}
+
+.dossier-card--pdf {
+  border-left: 5px solid var(--brand-accent);
+}
+
+.dossier-card:hover {
+  background-color: var(--bg-surface-tint);
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.dossier-badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: var(--brand-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.dossier-card--pdf .dossier-badge {
+  color: #0e4f46;
+}
+
+.dossier-title {
+  font-size: 1.08rem;
+  line-height: 1.35;
+  color: var(--brand-primary);
+}
+
+.dossier-desc {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.dossier-cta {
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--brand-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dossier-card {
+    transition: none;
+  }
+  .dossier-card:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  .dossier-card {
+    box-shadow: none;
+    border: 1px solid #999999;
+  }
+}
+
+
+
+
+
+
+
+
+
+
 body {
   margin: 0;
   font-family: var(--font-sans);
