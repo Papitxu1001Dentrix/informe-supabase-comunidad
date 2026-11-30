@@ -11,9 +11,6 @@
 (function () {
   "use strict";
 
-  /* --------------------------------------------------------------------------
-     1. DICCIONARIO DE INTERFAZ Y PREFERENCIAS DE IDIOMA DEL NAVEGADOR
-     -------------------------------------------------------------------------- */
   const UI_STRINGS = {
     es: {
       searchPlaceholder: "Ej. PostgreSQL, Realtime, RAG, JWT, Salud...",
@@ -33,8 +30,7 @@
       speechUnsupported: "El navegador actual no dispone de síntesis de voz integrada.",
       speechReading: "Lectura documental en curso.",
       speechPaused: "Lectura documental en pausa.",
-      speechStopped: "Lectura documental detenida.",
-      localCalcNote: "Cálculo 100% local en el navegador del visitante, sin envío de datos a servidores externos."
+      speechStopped: "Lectura documental detenida."
     },
     eu: {
       searchPlaceholder: "Adib. PostgreSQL, Realtime, RAG, JWT, Osasuna...",
@@ -54,8 +50,7 @@
       speechUnsupported: "Nabigatzaile honek ez du ahots-sintesi integraturik.",
       speechReading: "Dokumentuaren irakurketa martxan.",
       speechPaused: "Dokumentuaren irakurketa pausatuta.",
-      speechStopped: "Dokumentuaren irakurketa geldituta.",
-      localCalcNote: "Kalkulua %100ean bisitariaren nabigatzailean egiten da, kanpoko zerbitzarietara daturik bidali gabe."
+      speechStopped: "Dokumentuaren irakurketa geldituta."
     },
     en: {
       searchPlaceholder: "E.g., PostgreSQL, Realtime, RAG, JWT, Health...",
@@ -75,8 +70,7 @@
       speechUnsupported: "The current browser does not support built-in speech synthesis.",
       speechReading: "Document reading in progress.",
       speechPaused: "Document reading paused.",
-      speechStopped: "Document reading stopped.",
-      localCalcNote: "100% local calculation in the visitor's browser, with zero data sent to external servers."
+      speechStopped: "Document reading stopped."
     }
   };
 
@@ -126,9 +120,6 @@
     }
   }
 
-  /* --------------------------------------------------------------------------
-     2. BUSCADOR INSTANTÁNEO ACCESIBLE
-     -------------------------------------------------------------------------- */
   function initSearch() {
     const input = document.getElementById("buscador-guia");
     const clearBtn = document.getElementById("limpiar-busqueda");
@@ -150,7 +141,6 @@
       const query = normalizeText(rawQuery);
       const dict = UI_STRINGS[activeLocale] || UI_STRINGS.es;
 
-      // Limpiar estados previos
       sections.forEach((sec) => {
         sec.classList.remove("search-match", "search-hidden");
       });
@@ -166,7 +156,6 @@
       let matchedCount = 0;
 
       sections.forEach((sec) => {
-        // Mantener siempre visible el bloque de gobernanza/licencia para cumplimiento normativo
         if (sec.id === "gobernanza-accesibilidad") return;
 
         const secText = normalizeText(sec.textContent || "");
@@ -176,7 +165,6 @@
           sec.classList.add("search-match");
           matchedCount += 1;
 
-          // Resaltar también sub-tarjetas internas coincidentes
           const innerBlocks = sec.querySelectorAll(".sub-block, .info-card");
           innerBlocks.forEach((inner) => {
             if (normalizeText(inner.textContent || "").includes(query)) {
@@ -204,9 +192,6 @@
     }
   }
 
-  /* --------------------------------------------------------------------------
-     3. LECTOR DOCUMENTAL INTEGRADO POR VOZ (WEB SPEECH API)
-     -------------------------------------------------------------------------- */
   function initDocumentReader() {
     const btnRead = document.getElementById("btn-leer");
     const btnPause = document.getElementById("btn-pausar");
@@ -326,15 +311,11 @@
     });
   }
 
-  /* --------------------------------------------------------------------------
-     4. TELEMETRÍA ÉTICA Y LOCAL DEL VISITANTE EN EL PIE DE PÁGINA
-     -------------------------------------------------------------------------- */
   function initFooterTelemetry() {
     const dtEl = document.getElementById("visitor-datetime");
     const langEl = document.getElementById("visitor-language");
     const originEl = document.getElementById("visitor-origin");
 
-    // Idioma y lista de idiomas preferidos del navegador
     if (langEl) {
       const primary = navigator.language || "No especificado";
       const allLangs =
@@ -344,7 +325,6 @@
       langEl.textContent = `${primary} (Preferencias: ${allLangs})`;
     }
 
-    // Zona horaria y procedencia regional deducida localmente sin rastreo externo
     if (originEl) {
       try {
         const resolved = Intl.DateTimeFormat().resolvedOptions();
@@ -359,7 +339,6 @@
       }
     }
 
-    // Reloj dinámico actualizado cada segundo
     function updateClock() {
       if (!dtEl) return;
       try {
@@ -383,9 +362,6 @@
     window.setInterval(updateClock, 1000);
   }
 
-  /* --------------------------------------------------------------------------
-     5. RESALTADO ACTIVO DEL ÍNDICE LATERAL DURANTE EL DESPLAZAMIENTO
-     -------------------------------------------------------------------------- */
   function initTocObserver() {
     const tocLinks = Array.from(document.querySelectorAll(".toc-list a"));
     if (tocLinks.length === 0 || !("IntersectionObserver" in window)) return;
@@ -419,9 +395,6 @@
     });
   }
 
-  /* --------------------------------------------------------------------------
-     6. INICIALIZACIÓN GLOBAL AL CARGAR EL DOM
-     -------------------------------------------------------------------------- */
   document.addEventListener("DOMContentLoaded", function () {
     const langSelector = document.getElementById("selector-idioma-nav");
     const syncBtn = document.getElementById("btn-sincronizar-nav");
