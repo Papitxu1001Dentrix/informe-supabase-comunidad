@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light-visibility">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <!-- Seguridad, Gobernanza (ISO/IEC 27001) y Licencia CC BY 4.0 Internacional -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Guía formativa, educativa e institucional sobre Supabase y su ecosistema abierto, vinculada a Papitxu1001Dentrix, DigiThinkingers y SaludconNutricion.com bajo licencia CC BY 4.0." />
+  <meta name="author" content="Juan Daniel Blázquez Antón (Dentrix / Papitxu1001Dentrix) — Colaboración Copilot / Cortana y Gemini" />
+  <meta name="license" content="CC BY 4.0 Internacional — https://creativecommons.org/licenses/by/4.0/" />
+  <meta name="accessibility-standard" content="WAI-AA, WCAG 2.1, Real Decreto 1112/2018, ISO/IEC 27001" />
+
+  <title>Supabase: Informe Narrativo Formativo y Guía Abierta | Papitxu1001Dentrix</title>
+
+  <!-- Hoja de estilos principal (Protocolo Fácil Visibilidad — Fondos claros e intermedios) -->
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- Enlace de salto directo al contenido principal (Accesibilidad WAI-AA / RD 1112/2018) -->
+  <a class="skip-link" href="#contenido-principal">Saltar directamente al contenido principal</a>
+
+  <!-- Cabecera institucional y comunitaria -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">Guía Abierta de Contribución Comunitaria · GitHub &amp; Ecosistema Supabase</p>
+        <h1 id="titulo-documento">Supabase: Informe Narrativo Formativo</h1>
+        <p class="subtitle">
+          Investigación educacional y tecnológica sobre bases de datos abiertas, arquitectura modular,
+          ciencia de datos, universidades, centros de investigación y servicio público ciudadano.
+        </p>
+      </div>
+
+      <aside class="project-meta-card" aria-label="Ficha de identidad y vinculación del proyecto">
+        <h2 class="card-heading-sm">Coordenadas del Proyecto</h2>
+        <ul class="meta-list">
+          <li><strong>Repositorio / Autoría:</strong> <a href="https://github.com/Papitxu1001Dentrix" rel="noopener noreferrer" target="_blank">Papitxu1001Dentrix (GitHub)</a></li>
+          <li><strong>Fuente Analizada:</strong> <a href="https://github.com/supabase/supabase" rel="noopener noreferrer" target="_blank">github.com/supabase/supabase</a></li>
+          <li><strong>Org. Supabase:</strong> DigiThinkingers Dentrix Org-Memoria</li>
+          <li><strong>Proyectos Vinculados:</strong> Archivo-memoria-Euskadi · Salud-con-Nutricion-DigitThinkingers</li>
+          <li><strong>Portal Ecosistema:</strong> <a href="https://www.saludconnutricion.com/" rel="noopener noreferrer" target="_blank">SaludconNutricion.com</a></li>
+          <li><strong>Licencia:</strong> <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0 Internacional</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- Barra de utilidades: Buscador, Lector Documental y Preferencia de Idioma del Navegador -->
+    <nav class="toolbar" aria-label="Herramientas de lectura, búsqueda e idioma">
+      <div class="container toolbar-grid">
+        <div class="tool-group">
+          <label for="buscador-guia" class="tool-label">Buscar en el informe:</label>
+          <div class="search-row">
+            <input
+              id="buscador-guia"
+              type="search"
+              placeholder="Ej. PostgreSQL, Realtime, RAG, JWT, Salud..."
+              aria-describedby="estado-busqueda"
+            />
+            <button type="button" id="limpiar-busqueda" class="btn btn-secondary">Limpiar</button>
+          </div>
+          <p id="estado-busqueda" class="sr-only" aria-live="polite"></p>
+        </div>
+
+        <div class="tool-group">
+          <span class="tool-label">Lector documental integrado (Voz):</span>
+          <div class="reader-controls" role="group" aria-label="Controles del lector documental">
+            <button type="button" id="btn-leer" class="btn btn-primary">Leer artículo</button>
+            <button type="button" id="btn-pausar" class="btn btn-secondary" disabled>Pausar</button>
+            <button type="button" id="btn-detener" class="btn btn-secondary" disabled>Detener</button>
+            <label for="velocidad-voz" class="sr-only">Velocidad de lectura</label>
+            <select id="velocidad-voz" title="Velocidad de lectura">
+              <option value="0.85">0.85x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label for="selector-idioma-nav" class="tool-label">Idioma / Preferencia de navegador:</label>
+          <div class="lang-row">
+            <select id="selector-idioma-nav" aria-label="Seleccionar idioma o usar preferencia del navegador">
+              <option value="auto" selected>Automático (Navegador)</option>
+              <option value="es">Español (ES)</option>
+              <option value="eu">Euskara (EU)</option>
+              <option value="en">English (EN)</option>
+            </select>
+            <button type="button" id="btn-sincronizar-nav" class="btn btn-secondary" title="Aplicar configuración de idioma del navegador">
+              Sincronizar
+            </button>
+          </div>
+          <p id="aviso-traduccion-nav" class="micro-note">
+            Modo respetuoso con las preferencias del navegador (sin widgets externos restringidos).
+          </p>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Cuerpo principal con índice lateral y narrativa formativa íntegra -->
+  <div class="container layout-grid">
+    <aside class="toc-sidebar" aria-label="Índice del informe">
+      <h2 class="toc-title">Índice de Contenidos</h2>
+      <ol class="toc-list">
+        <li><a href="#introduccion">1. Introducción</a></li>
+        <li><a href="#filosofia-fundamental">2. Filosofía Fundamental</a></li>
+        <li><a href="#componentes-tecnologicos">3. Componentes Tecnológicos Principales</a></li>
+        <li><a href="#variables-conceptuales">4. Variables Conceptuales de Alto Valor</a></li>
+        <li><a href="#marcadores-tecnologicos">5. Marcadores Tecnológicos Relevantes</a></li>
+        <li><a href="#formulas-conceptuales">6. Fórmulas Conceptuales</a></li>
+        <li><a href="#potencialidades-investigacion">7. Universidades y Centros de Investigación</a></li>
+        <li><a href="#reflexion-final">8. Reflexión Final</a></li>
+        <li><a href="#gobernanza-accesibilidad">9. Accesibilidad, Seguridad y Licencia</a></li>
+      </ol>
+    </aside>
+
+    <main id="contenido-principal" class="main-content" role="main" tabindex="-1">
+      <!-- 1. INTRODUCCIÓN -->
+      <section id="introduccion" class="doc-section searchable-block" aria-labelledby="h-introduccion">
+        <h2 id="h-introduccion">Introducción</h2>
+        <p>
+          Existen proyectos que generan utilidad inmediata y existen proyectos que, además de utilidad,
+          despiertan curiosidad intelectual. Supabase pertenece a este segundo grupo.
+        </p>
+        <p>
+          Cuando un investigador, desarrollador, estudiante o creador digital observa por primera vez el
+          repositorio Supabase, puede creer que está contemplando únicamente una herramienta informática.
+          Sin embargo, tras una revisión detallada aparece una realidad más amplia: un ecosistema de
+          conocimiento abierto que intenta transformar la forma en que se construyen sistemas digitales modernos.
+        </p>
+        <p>
+          Supabase se presenta como una plataforma de desarrollo basada en PostgreSQL. Su objetivo declarado
+          consiste en ofrecer muchas de las capacidades popularizadas por Firebase utilizando herramientas
+          empresariales de código abierto. Esta filosofía resulta especialmente relevante en una época donde
+          universidades, centros de investigación, organismos públicos y comunidades tecnológicas buscan cada
+          vez más soluciones transparentes, auditables y reutilizables.
+        </p>
+      </section>
+
+      <!-- 2. FILOSOFÍA FUNDAMENTAL -->
+      <section id="filosofia-fundamental" class="doc-section searchable-block" aria-labelledby="h-filosofia">
+        <h2 id="h-filosofia">Filosofía Fundamental</h2>
+        <p>La idea central de Supabase puede resumirse en una frase:</p>
+        <blockquote class="quote-callout">
+          «Construir el futuro utilizando herramientas abiertas siempre que sea posible.»
+        </blockquote>
+        <p>
+          La arquitectura del proyecto se basa en una combinación de tecnologías especializadas que cooperan
+          entre sí. Este enfoque genera varios efectos de gran valor:
+        </p>
+        <ul class="clean-list">
+          <li>Reutilización del conocimiento colectivo.</li>
+          <li>Transparencia tecnológica.</li>
+          <li>Independencia frente a proveedores cerrados.</li>
+          <li>Posibilidad de auditoría.</li>
+          <li>Participación comunitaria.</li>
+          <li>Evolución acelerada mediante colaboración global.</li>
+        </ul>
+        <p>
+          Desde una perspectiva educativa, Supabase constituye un excelente caso de estudio sobre cómo
+          múltiples proyectos abiertos pueden integrarse para formar un sistema empresarial completo.
+        </p>
+      </section>
+
+      <!-- 3. COMPONENTES TECNOLÓGICOS PRINCIPALES -->
+      <section id="componentes-tecnologicos" class="doc-section searchable-block" aria-labelledby="h-componentes">
+        <h2 id="h-componentes">Componentes Tecnológicos Principales</h2>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-postgresql">
+          <h3 id="h-postgresql">PostgreSQL</h3>
+          <p>Es el núcleo de Supabase. PostgreSQL no es simplemente una base de datos.</p>
+          <p>Representa más de tres décadas de evolución tecnológica y es reconocido internacionalmente por:</p>
+          <ul class="clean-list">
+            <li>Robustez.</li>
+            <li>Consistencia.</li>
+            <li>Seguridad.</li>
+            <li>Rendimiento.</li>
+            <li>Extensibilidad.</li>
+          </ul>
+          <p>En Supabase, PostgreSQL actúa como:</p>
+          <ul class="clean-list">
+            <li>Motor de almacenamiento.</li>
+            <li>Sistema de relaciones.</li>
+            <li>Fuente de APIs.</li>
+            <li>Sistema de permisos.</li>
+            <li>Plataforma para funciones personalizadas.</li>
+            <li>Base para tecnologías de IA vectorial.</li>
+          </ul>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-auth">
+          <h3 id="h-auth">Autenticación y Autorización</h3>
+          <p>Supabase incorpora mecanismos para:</p>
+          <ul class="clean-list">
+            <li>Registro de usuarios.</li>
+            <li>Inicio de sesión.</li>
+            <li>Gestión de sesiones.</li>
+            <li>Tokens JWT.</li>
+            <li>Control de acceso.</li>
+          </ul>
+          <p>Desde la perspectiva educativa, este componente permite comprender conceptos fundamentales como:</p>
+          <ul class="clean-list">
+            <li>Identidad digital.</li>
+            <li>Seguridad de aplicaciones.</li>
+            <li>Cifrado.</li>
+            <li>Permisos.</li>
+            <li>Roles.</li>
+          </ul>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-apis">
+          <h3 id="h-apis">APIs Automáticas</h3>
+          <p>Una de las características más interesantes es la generación automática de APIs.</p>
+          <p>Cuando se crea una tabla dentro de PostgreSQL, Supabase puede exponer automáticamente:</p>
+          <ul class="clean-list">
+            <li>Endpoints REST.</li>
+            <li>Endpoints GraphQL.</li>
+          </ul>
+          <p class="flow-diagram"><strong>Conceptualmente:</strong> Tabla → API → Aplicación</p>
+          <p>Esta automatización reduce enormemente el trabajo repetitivo del desarrollador.</p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-realtime">
+          <h3 id="h-realtime">Realtime</h3>
+          <p>Realtime permite escuchar eventos producidos en la base de datos.</p>
+          <p><strong>Eventos observables:</strong> INSERT, UPDATE, DELETE.</p>
+          <p class="flow-diagram"><strong>Flujo:</strong> Base de Datos → Conversión a JSON → WebSocket → Cliente</p>
+          <p>Esto posibilita:</p>
+          <ul class="clean-list">
+            <li>Chats.</li>
+            <li>Tableros colaborativos.</li>
+            <li>Monitorización.</li>
+            <li>Sistemas de seguimiento.</li>
+            <li>Aplicaciones educativas interactivas.</li>
+          </ul>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-storage">
+          <h3 id="h-storage">File Storage</h3>
+          <p>Proporciona almacenamiento estructurado para:</p>
+          <ul class="clean-list">
+            <li>Imágenes.</li>
+            <li>Documentos.</li>
+            <li>Audio.</li>
+            <li>Vídeos.</li>
+            <li>Recursos educativos.</li>
+          </ul>
+          <p>
+            La gestión de permisos continúa vinculada con PostgreSQL, manteniendo una arquitectura
+            coherente y centralizada.
+          </p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-edge">
+          <h3 id="h-edge">Edge Functions</h3>
+          <p>Representan funciones ejecutadas cerca del usuario final.</p>
+          <p><strong>Ventajas:</strong></p>
+          <ul class="clean-list">
+            <li>Menor latencia.</li>
+            <li>Mayor velocidad.</li>
+            <li>Procesamiento distribuido.</li>
+            <li>Escalabilidad.</li>
+          </ul>
+          <p>
+            Desde una visión académica, permiten estudiar computación distribuida y modelos modernos de ejecución.
+          </p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-ai-vectors">
+          <h3 id="h-ai-vectors">Inteligencia Artificial y Vectores</h3>
+          <p>Este es uno de los aspectos más prometedores. Supabase incorpora herramientas para:</p>
+          <ul class="clean-list">
+            <li>Embeddings.</li>
+            <li>Búsqueda semántica.</li>
+            <li>Bases vectoriales.</li>
+            <li>Recuperación contextual.</li>
+            <li>Sistemas RAG.</li>
+            <li>IA generativa.</li>
+          </ul>
+          <p>Aquí aparece una conexión directa con:</p>
+          <ul class="clean-list">
+            <li>Universidades.</li>
+            <li>Centros de investigación.</li>
+            <li>Laboratorios de IA.</li>
+            <li>Bibliotecas digitales.</li>
+            <li>Sistemas documentales.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- 4. VARIABLES CONCEPTUALES DE ALTO VALOR -->
+      <section id="variables-conceptuales" class="doc-section searchable-block" aria-labelledby="h-variables">
+        <h2 id="h-variables">Variables Conceptuales de Alto Valor</h2>
+        <p>Durante el análisis pueden identificarse variables recurrentes:</p>
+
+        <div class="cards-grid">
+          <article class="info-card searchable-block">
+            <h3>Datos</h3>
+            <p>Variable fundamental: <strong>dato → información → conocimiento → decisión</strong>.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Usuario</h3>
+            <p>Representa identificación, permisos, actividad e historial.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Sesión</h3>
+            <p>Estado temporal de autenticación.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Token JWT</h3>
+            <p>Elemento utilizado para verificar identidad y acceso.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Tabla</h3>
+            <p>Unidad básica de organización de datos.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>API</h3>
+            <p>Interfaz de comunicación que permite que aplicaciones distintas intercambien información.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Evento</h3>
+            <p>Acción observable producida dentro del sistema.</p>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Vector</h3>
+            <p>Representación matemática utilizada por sistemas de IA para modelar significado.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. MARCADORES TECNOLÓGICOS RELEVANTES -->
+      <section id="marcadores-tecnologicos" class="doc-section searchable-block" aria-labelledby="h-marcadores">
+        <h2 id="h-marcadores">Marcadores Tecnológicos Relevantes</h2>
+        <p>
+          Entre los conceptos más importantes encontrados destacan términos que forman parte del
+          vocabulario esencial para comprender infraestructuras digitales modernas:
+        </p>
+        <ul class="tag-list" aria-label="Marcadores tecnológicos">
+          <li>PostgreSQL</li>
+          <li>REST</li>
+          <li>GraphQL</li>
+          <li>JSON</li>
+          <li>WebSockets</li>
+          <li>JWT</li>
+          <li>Realtime</li>
+          <li>Functions</li>
+          <li>Edge Functions</li>
+          <li>Storage</li>
+          <li>Authentication</li>
+          <li>Authorization</li>
+          <li>Embeddings</li>
+          <li>Vector Search</li>
+          <li>Open Source</li>
+          <li>Dashboard</li>
+          <li>Self-Hosting</li>
+        </ul>
+      </section>
+
+      <!-- 6. FÓRMULAS CONCEPTUALES -->
+      <section id="formulas-conceptuales" class="doc-section searchable-block" aria-labelledby="h-formulas">
+        <h2 id="h-formulas">Fórmulas Conceptuales</h2>
+        <p>
+          Aunque Supabase no se define mediante ecuaciones matemáticas clásicas, pueden formularse
+          relaciones educativas útiles:
+        </p>
+        <ul class="formula-list">
+          <li><strong>Conocimiento</strong> = Datos + Contexto</li>
+          <li><strong>Utilidad</strong> = Información × Accesibilidad</li>
+          <li><strong>Innovación</strong> = Tecnología × Comunidad</li>
+          <li><strong>Escalabilidad</strong> = Automatización + Arquitectura</li>
+          <li><strong>Valor Digital</strong> = Datos + Seguridad + Disponibilidad</li>
+          <li><strong>Inteligencia Artificial</strong> = Datos + Modelos + Recuperación Contextual</li>
+        </ul>
+      </section>
+
+      <!-- 7. POTENCIALIDADES PARA UNIVERSIDADES Y CENTROS DE INVESTIGACIÓN -->
+      <section id="potencialidades-investigacion" class="doc-section searchable-block" aria-labelledby="h-potencialidades">
+        <h2 id="h-potencialidades">Potencialidades para Universidades y Centros de Investigación</h2>
+        <p>Las aplicaciones potenciales son extensas en ámbitos académicos, sanitarios y de servicio público:</p>
+
+        <div class="domains-grid">
+          <article class="info-card searchable-block">
+            <h3>Investigación Científica</h3>
+            <ul class="clean-list">
+              <li>Repositorios de datos.</li>
+              <li>Catálogos documentales.</li>
+              <li>Publicaciones académicas.</li>
+            </ul>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Educación</h3>
+            <ul class="clean-list">
+              <li>Plataformas de aprendizaje.</li>
+              <li>Sistemas de evaluación.</li>
+              <li>Gestión de contenidos.</li>
+            </ul>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Salud</h3>
+            <ul class="clean-list">
+              <li>Historiales estructurados.</li>
+              <li>Investigación biomédica.</li>
+              <li>Análisis estadístico.</li>
+            </ul>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Gobierno Abierto</h3>
+            <ul class="clean-list">
+              <li>Transparencia.</li>
+              <li>Datos públicos.</li>
+              <li>Participación ciudadana.</li>
+            </ul>
+          </article>
+          <article class="info-card searchable-block">
+            <h3>Inteligencia Artificial</h3>
+            <ul class="clean-list">
+              <li>Búsqueda semántica.</li>
+              <li>Bases vectoriales.</li>
+              <li>Asistentes especializados.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 8. REFLEXIÓN FINAL -->
+      <section id="reflexion-final" class="doc-section searchable-block" aria-labelledby="h-reflexion">
+        <h2 id="h-reflexion">Reflexión Final</h2>
+        <p>
+          Supabase puede observarse como una metáfora tecnológica contemporánea. No intenta construir
+          únicamente una base de datos. Intenta construir un entorno donde los datos, las aplicaciones,
+          las comunicaciones, la inteligencia artificial y la colaboración humana puedan converger sobre
+          una infraestructura abierta.
+        </p>
+        <p>
+          Para el investigador curioso, el estudiante perseverante y el creador que disfruta explorando
+          nuevos territorios digitales, Supabase representa mucho más que código fuente. Representa una
+          invitación permanente: la posibilidad de estudiar cómo miles de contribuciones dispersas por
+          el mundo terminan ensamblándose para formar una herramienta capaz de sostener conocimiento,
+          innovación y cooperación a escala global.
+        </p>
+        <p>
+          Y quizá ahí reside su mayor valor educativo. No en las líneas de código que contiene. Sino en
+          la demostración práctica de que la inteligencia colectiva organizada puede transformarse en
+          infraestructura útil para millones de personas.
+        </p>
+      </section>
+
+      <!-- 9. COMPROMISO DE INCLUSIÓN DIGITAL, SEGURIDAD Y LICENCIA -->
+      <section id="gobernanza-accesibilidad" class="doc-section governance-box" aria-labelledby="h-gobernanza">
+        <h2 id="h-gobernanza">Compromiso de Inclusión Digital, Seguridad y Licencia</h2>
+        <p>
+          Este recurso se desarrolla conforme al <strong>Protocolo de Fácil Visibilidad</strong>, con colores
+          claros e intermedios predominantes, compatibilidad con <strong>WAI-AA</strong> y <strong>WCAG 2.1</strong>,
+          y adecuación a los criterios de accesibilidad digital inspirados en el <strong>Real Decreto 1112/2018</strong>
+          (compatibilidad con líneas Braille, lectores de pantalla y navegación adaptada), además de aplicar
+          buenas prácticas de seguridad alineadas con <strong>ISO/IEC 27001</strong>.
+        </p>
+
+        <div class="audit-links">
+          <a class="audit-badge" href="https://www.w3.org/WAI/standards-guidelines/wcag/" rel="noopener noreferrer" target="_blank">WAI-AA · WCAG 2.1</a>
+          <a class="audit-badge" href="https://administracionelectronica.gob.es/" rel="noopener noreferrer" target="_blank">Real Decreto 1112/2018</a>
+          <a class="audit-badge" href="https://tawdis.net/" rel="noopener noreferrer" target="_blank">Validar Portal en TAW (Administración Pública)</a>
+          <a class="audit-badge" href="https://wave.webaim.org/" rel="noopener noreferrer" target="_blank">Auditar Código en WAVE Accessibility Suite</a>
+          <a class="audit-badge" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">Licencia CC BY 4.0 Internacional</a>
+        </div>
+
+        <p class="license-copy">
+          <strong>Licencia CC BY 4.0 Internacional:</strong> Esta obra está bajo una licencia de Creative Commons
+          que permite la redistribución, copia y adaptación de los contenidos en cualquier medio o formato, siempre
+          que se reconozca y cite adecuadamente la autoría original del proyecto.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pie de página con telemetría local (fecha/hora, idioma y zona horaria/procedencia del visitante) -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h3>Identidad y Ecosistema</h3>
+        <p><strong>Proyecto:</strong> Guía Abierta Supabase · Papitxu1001Dentrix</p>
+        <p><strong>Organización:</strong> DigiThinkingers Dentrix Org-Memoria (Archivo-memoria-Euskadi &amp; Salud-con-Nutricion-DigitThinkingers)</p>
+        <p><strong>Portal:</strong> <a href="https://www.saludconnutricion.com/" rel="noopener noreferrer" target="_blank">Www.SaludconNutricion.com</a></p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Estado de Sesión y Procedencia (Local)</h3>
+        <ul class="telemetry-list" aria-live="polite">
+          <li><strong>Fecha y hora actual:</strong> <span id="visitor-datetime">Cargando...</span></li>
+          <li><strong>Idioma del navegador:</strong> <span id="visitor-language">Detectando...</span></li>
+          <li><strong>Zona horaria / Procedencia estimada:</strong> <span id="visitor-origin">Detectando...</span></li>
+        </ul>
+        <p class="micro-note">Cálculo 100% local en el navegador del visitante, sin envío de datos a servidores externos.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Motor interactivo principal -->
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
+```[cite: 1]
+
+---
+
+En el siguiente paso te entrego **`assets/css/styles.css`** (el Archivo 2 de 3), completamente conectado con las clases, variables y estados de `index.html`. ¿Seguimos con él ahora?
