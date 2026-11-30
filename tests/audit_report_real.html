@@ -1,0 +1,127 @@
+{
+  "timestamp_utc": "2026-11-30T23:13:00Z",
+  "github_account": "Papitxu1001Dentrix",
+  "supabase_organization": "DigiThinkingers Dentrix Org-Memoria",
+  "supabase_project": "salud-con-nutricion-digithinkingers",
+  "supabase_project_id": "jjesoqawhpjfrygbjynh",
+  "supabase_url": "https://jjesoqawhpjfrygbjynh.supabase.co",
+  "results": [
+    {
+      "id": "T-01",
+      "area": "Estructura del Repositorio",
+      "description": "Comprobación de archivos del proyecto en disco local",
+      "status": "INFO",
+      "details": "Detectados 0/8 archivos en el entorno actual; pendientes de subir/crear en disco local: ['index.html', 'README.md', 'assets/css/styles.css', 'assets/js/app.js', 'assets/js/supabase-config.js', 'assets/js/supabase-client.js', 'supabase/schema.sql', 'supabase/README_SUPABASE.md']."
+    },
+    {
+      "id": "T-02",
+      "area": "Configuración Supabase (ISO/IEC 27001)",
+      "description": "Verificación de Project URL y clave pública publishable (sin exponer secret key)",
+      "status": "PASS",
+      "details": "URL=https://jjesoqawhpjfrygbjynh.supabase.co (válida=True), PublishableKey=sb_publishable_Az4...8pa3m3 (válida=True), Org=DigiThinkingers Dentrix Org-Memoria, Proyecto=salud-con-nutricion-digithinkingers."
+    },
+    {
+      "id": "T-03",
+      "area": "Supabase REST API (guia_supabase_recursos)",
+      "description": "Consulta real GET a /rest/v1/guia_supabase_recursos",
+      "status": "ENV_OFFLINE_OR_BLOCKED",
+      "details": "Sin acceso de red saliente desde el intérprete o enlace pendiente: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    {
+      "id": "T-04",
+      "area": "Función RPC PostgreSQL",
+      "description": "Llamada POST a /rest/v1/rpc/obtener_resumen_guia_supabase",
+      "status": "ENV_OFFLINE_OR_BLOCKED",
+      "details": "Sin acceso de red saliente desde el intérprete o enlace pendiente: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    {
+      "id": "T-05-DOCX",
+      "area": "Dossier de Archivos Originales",
+      "description": "Comprobación de disponibilidad HTTP para DOCX Original",
+      "status": "ENV_OFFLINE_OR_BLOCKED",
+      "details": "Comprobación de red no disponible en este entorno: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    {
+      "id": "T-05-PDF",
+      "area": "Dossier de Archivos Originales",
+      "description": "Comprobación de disponibilidad HTTP para PDF Original",
+      "status": "ENV_OFFLINE_OR_BLOCKED",
+      "details": "Comprobación de red no disponible en este entorno: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    {
+      "id": "T-06",
+      "area": "Contrato Entre Archivos (HTML + CSS + JS + Normativa)",
+      "description": "Validación de integridad de identificadores, clases y marcas normativas",
+      "status": "PASS",
+      "details": "Auditados 27 IDs HTML, 24 clases CSS y 9 marcas de cumplimiento/identidad."
+    }
+  ],
+  "contracts": {
+    "html_ids": [
+      "titulo-documento",
+      "buscador-guia",
+      "limpiar-busqueda",
+      "estado-busqueda",
+      "btn-leer",
+      "btn-pausar",
+      "btn-detener",
+      "velocidad-voz",
+      "selector-idioma-nav",
+      "btn-sincronizar-nav",
+      "aviso-traduccion-nav",
+      "contenido-principal",
+      "archivos-originales-dossier",
+      "conexion-supabase-vivo",
+      "supabase-live-status",
+      "supabase-live-metrics",
+      "supabase-live-resources",
+      "supabase-note-form",
+      "nota-autor",
+      "nota-ambito",
+      "nota-mensaje",
+      "supabase-form-feedback",
+      "supabase-live-notes",
+      "gobernanza-accesibilidad",
+      "visitor-datetime",
+      "visitor-language",
+      "visitor-origin"
+    ],
+    "css_classes": [
+      "skip-link",
+      "site-header",
+      "project-meta-card",
+      "toolbar",
+      "toc-sidebar",
+      "doc-section",
+      "quote-callout",
+      "sub-block",
+      "flow-diagram",
+      "cards-grid",
+      "info-card",
+      "tag-list",
+      "formula-list",
+      "dossier-box",
+      "dossier-actions",
+      "dossier-card",
+      "dossier-card--docx",
+      "dossier-card--pdf",
+      "governance-box",
+      "audit-badge",
+      "search-match",
+      "search-hidden",
+      "reading-active",
+      "site-footer"
+    ],
+    "compliance_markers": [
+      "CC BY 4.0",
+      "WAI-AA",
+      "WCAG 2.1",
+      "Real Decreto 1112/2018",
+      "TAW",
+      "WAVE",
+      "ISO/IEC 27001",
+      "Papitxu1001Dentrix",
+      "DigiThinkingers Dentrix Org-Memoria"
+    ]
+  }
+}
