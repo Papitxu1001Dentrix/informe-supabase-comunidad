@@ -39,6 +39,7 @@
           <li><strong>Repositorio / Autoría:</strong> <a href="https://github.com/Papitxu1001Dentrix" rel="noopener noreferrer" target="_blank">Papitxu1001Dentrix (GitHub)</a></li>
           <li><strong>Fuente Analizada:</strong> <a href="https://github.com/supabase/supabase" rel="noopener noreferrer" target="_blank">github.com/supabase/supabase</a></li>
           <li><strong>Org. Supabase:</strong> DigiThinkingers Dentrix Org-Memoria</li>
+          <li><strong>Proyecto Activo:</strong> salud-con-nutricion-digithinkingers (jjesoqawhpjfrygbjynh)</li>
           <li><strong>Proyectos Vinculados:</strong> Archivo-memoria-Euskadi · Salud-con-Nutricion-DigitThinkingers</li>
           <li><strong>Portal Ecosistema:</strong> <a href="https://www.saludconnutricion.com/" rel="noopener noreferrer" target="_blank">SaludconNutricion.com</a></li>
           <li><strong>Licencia:</strong> <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0 Internacional</a></li>
@@ -113,7 +114,9 @@
         <li><a href="#formulas-conceptuales">6. Fórmulas Conceptuales</a></li>
         <li><a href="#potencialidades-investigacion">7. Universidades y Centros de Investigación</a></li>
         <li><a href="#reflexion-final">8. Reflexión Final</a></li>
-        <li><a href="#gobernanza-accesibilidad">9. Accesibilidad, Seguridad y Licencia</a></li>
+        <li><a href="#archivos-originales-dossier">9. Documentos Originales (.DOCX / .PDF)</a></li>
+        <li><a href="#conexion-supabase-vivo">10. Conexión en Vivo con Supabase</a></li>
+        <li><a href="#gobernanza-accesibilidad">11. Accesibilidad, Seguridad y Licencia</a></li>
       </ol>
     </aside>
 
@@ -449,7 +452,86 @@
         </p>
       </section>
 
-      <!-- 9. COMPROMISO DE INCLUSIÓN DIGITAL, SEGURIDAD Y LICENCIA -->
+      <!-- 9. DOCUMENTOS ORIGINALES (.DOCX / .PDF) -->
+      <section id="archivos-originales-dossier" class="doc-section dossier-box" aria-labelledby="h-dossier-originales">
+        <h2 id="h-dossier-originales">Documentos Originales del Informe (Edición Copilot / Cortana)</h2>
+        <p>
+          Para consulta formal, revisión gerencial, impresión institucional o estudio documental directo,
+          se ponen a disposición los archivos originales generados en el marco del proyecto y alojados en
+          el servidor vinculado a <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>):
+        </p>
+
+        <div class="dossier-actions" role="group" aria-label="Enlaces a documentos originales en DOCX y PDF">
+          <a
+            class="dossier-card dossier-card--docx"
+            href="https://saludconnutricion.com/IndexServidorHogar20017Altza/GitHub/SUPABASE-Inform-Copilot1001Cortana-dia-30-Noviembre-a%C3%B1o-2026.docx"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="dossier-badge" aria-hidden="true">DOCX · EDICIÓN EDITABLE</span>
+            <strong class="dossier-title">Informe Original en Formato Word (.docx)</strong>
+            <span class="dossier-desc">
+              Documento estructurado para revisión técnica, anotación formativa y gestión documental.
+            </span>
+            <span class="dossier-cta">Abrir o descargar DOCX →</span>
+          </a>
+
+          <a
+            class="dossier-card dossier-card--pdf"
+            href="https://saludconnutricion.com/IndexServidorHogar20017Altza/GitHub/SUPABASE-Inform-Copilot1001Cortana-dia-30-Noviembre-a%C3%B1o-2026.Pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="dossier-badge" aria-hidden="true">PDF · COPIA INSTITUCIONAL</span>
+            <strong class="dossier-title">Informe Original en Formato PDF (.Pdf)</strong>
+            <span class="dossier-desc">
+              Versión de lectura fija para archivo institucional, presentación y consulta estable.
+            </span>
+            <span class="dossier-cta">Abrir o consultar PDF →</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 10. PANEL DE CONEXIÓN EN VIVO CON SUPABASE (POSTGRESQL + REST + RPC) -->
+      <section id="conexion-supabase-vivo" class="doc-section" aria-labelledby="h-supabase-vivo">
+        <h2 id="h-supabase-vivo">Conexión en Vivo con PostgreSQL / Supabase</h2>
+        <p id="supabase-live-status" class="quote-callout" aria-live="polite">
+          Inicializando comprobación de conexión con Supabase...
+        </p>
+
+        <ul id="supabase-live-metrics" class="formula-list" aria-label="Métricas en tiempo real desde PostgreSQL"></ul>
+
+        <h3>Catálogo Técnico Consultable desde PostgreSQL</h3>
+        <div id="supabase-live-resources" class="cards-grid"></div>
+
+        <h3>Cuaderno Colaborativo de Estudio (Lectura e Inserción con RLS)</h3>
+        <form id="supabase-note-form" class="sub-block" aria-label="Registrar nota de estudio en Supabase">
+          <p>
+            <label for="nota-autor" class="tool-label">Autor / Alias:</label>
+            <input id="nota-autor" name="nota-autor" type="text" maxlength="80" required placeholder="Ej. Dentrix / Estudiante / Investigador" />
+          </p>
+          <p>
+            <label for="nota-ambito" class="tool-label">Ámbito de estudio:</label>
+            <select id="nota-ambito" name="nota-ambito">
+              <option value="Estudio General">Estudio General</option>
+              <option value="PostgreSQL y Datos">PostgreSQL y Datos</option>
+              <option value="Universidad e Investigación">Universidad e Investigación</option>
+              <option value="Salud y Nutrición">Salud y Nutrición</option>
+              <option value="Gobierno Abierto">Gobierno Abierto</option>
+            </select>
+          </p>
+          <p>
+            <label for="nota-mensaje" class="tool-label">Nota formativa o reflexión:</label>
+            <input id="nota-mensaje" name="nota-mensaje" type="text" maxlength="600" required placeholder="Escribe una conclusión o referencia de estudio..." />
+          </p>
+          <button type="submit" class="btn btn-primary">Guardar en Supabase</button>
+          <p id="supabase-form-feedback" class="micro-note" aria-live="polite"></p>
+        </form>
+
+        <ul id="supabase-live-notes" class="clean-list" aria-label="Últimas aportaciones registradas"></ul>
+      </section>
+
+      <!-- 11. COMPROMISO DE INCLUSIÓN DIGITAL, SEGURIDAD Y LICENCIA -->
       <section id="gobernanza-accesibilidad" class="doc-section governance-box" aria-labelledby="h-gobernanza">
         <h2 id="h-gobernanza">Compromiso de Inclusión Digital, Seguridad y Licencia</h2>
         <p>
@@ -477,49 +559,6 @@
     </main>
   </div>
 
-
-  <!-- =========================================================================
-     DOSSIER DE ARCHIVOS ORIGINALES — ACCESO INSTITUCIONAL Y FORMATIVO
-     ========================================================================= -->
-<section id="archivos-originales-dossier" class="doc-section dossier-box" aria-labelledby="h-dossier-originales">
-  <h2 id="h-dossier-originales">Documentos Originales del Informe (Edición Copilot / Cortana)</h2>
-  <p>
-    Para consulta formal, revisión gerencial, impresión institucional o estudio documental directo,
-    se ponen a disposición los archivos originales generados en el marco del proyecto y alojados en
-    el servidor vinculado a <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>):
-  </p>
-
-  <div class="dossier-actions" role="group" aria-label="Enlaces a documentos originales en DOCX y PDF">
-    <a
-      class="dossier-card dossier-card--docx"
-      href="https://saludconnutricion.com/IndexServidorHogar20017Altza/GitHub/SUPABASE-Inform-Copilot1001Cortana-dia-30-Noviembre-a%C3%B1o-2026.docx"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span class="dossier-badge" aria-hidden="true">DOCX · EDICIÓN EDITABLE</span>
-      <strong class="dossier-title">Informe Original en Formato Word (.docx)</strong>
-      <span class="dossier-desc">
-        Documento estructurado para revisión técnica, anotación formativa y gestión documental.
-      </span>
-      <span class="dossier-cta">Abrir o descargar DOCX →</span>
-    </a>
-
-    <a
-      class="dossier-card dossier-card--pdf"
-      href="https://saludconnutricion.com/IndexServidorHogar20017Altza/GitHub/SUPABASE-Inform-Copilot1001Cortana-dia-30-Noviembre-a%C3%B1o-2026.Pdf"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span class="dossier-badge" aria-hidden="true">PDF · COPIA INSTITUCIONAL</span>
-      <strong class="dossier-title">Informe Original en Formato PDF (.Pdf)</strong>
-      <span class="dossier-desc">
-        Versión de lectura fija para archivo institucional, presentación y consulta estable.
-      </span>
-      <span class="dossier-cta">Abrir o consultar PDF →</span>
-    </a>
-  </div>
-</section>
-
   <!-- Pie de página con telemetría local (fecha/hora, idioma y zona horaria/procedencia del visitante) -->
   <footer class="site-footer" role="contentinfo">
     <div class="container footer-grid">
@@ -542,7 +581,9 @@
     </div>
   </footer>
 
-  <!-- Motor interactivo principal -->
+  <!-- Motores interactivos principales y conexión con Supabase -->
+  <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/supabase-client.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </body>
 </html>
