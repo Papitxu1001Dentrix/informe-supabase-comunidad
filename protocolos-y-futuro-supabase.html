@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light-visibility">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <!-- Seguridad, Gobernanza (ISO/IEC 27001) y Licencia CC BY 4.0 Internacional -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Documento complementario de protocolos, estándares y prospectiva futura para el informe Supabase y el ecosistema SaludconNutricion.com bajo licencia CC BY 4.0." />
+  <meta name="author" content="Juan Daniel Blázquez Antón (Dentrix / Papitxu1001Dentrix) — Colaboración Copilot / Cortana y Gemini" />
+  <meta name="license" content="CC BY 4.0 Internacional — https://creativecommons.org/licenses/by/4.0/" />
+  <meta name="accessibility-standard" content="WAI-AA, WCAG 2.1, Real Decreto 1112/2018, ISO/IEC 27001" />
+
+  <title>Protocolos, Estándares y Futuro del Ecosistema Supabase | Papitxu1001Dentrix &amp; SaludconNutricion.com</title>
+
+  <!-- Hoja de estilos principal (Protocolo Fácil Visibilidad — Fondos claros e intermedios) -->
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- Enlace de salto directo al contenido principal (Accesibilidad WAI-AA / RD 1112/2018) -->
+  <a class="skip-link" href="#contenido-principal">Saltar directamente al contenido principal</a>
+
+  <!-- Cabecera institucional y comunitaria -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">Documento Complementario · Protocolos, Estándares y Prospectiva Futura</p>
+        <h1 id="titulo-documento">Protocolos, Estándares y Evolución Futura</h1>
+        <p class="subtitle">
+          Marco gerencial, formativo, instructivo e institucional para el proyecto Supabase y el estándar
+          de calidad web de <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>).
+        </p>
+        <p class="flow-diagram">
+          <a href="index.html">← Volver al Informe Narrativo Formativo Principal (HTML Origen)</a>
+        </p>
+      </div>
+
+      <aside class="project-meta-card" aria-label="Ficha de identidad y vinculación institucional">
+        <h2 class="card-heading-sm">Coordenadas Institucionales</h2>
+        <ul class="meta-list">
+          <li><strong>Repositorio / Autoría:</strong> <a href="https://github.com/Papitxu1001Dentrix" rel="noopener noreferrer" target="_blank">Papitxu1001Dentrix (GitHub)</a></li>
+          <li><strong>Org. Supabase:</strong> DigiThinkingers Dentrix Org-Memoria</li>
+          <li><strong>Proyecto Activo:</strong> salud-con-nutricion-digithinkingers (jjesoqawhpjfrygbjynh)</li>
+          <li><strong>Proyectos Vinculados:</strong> Archivo-memoria-Euskadi · Salud-con-Nutricion-DigitThinkingers</li>
+          <li><strong>Estándar Portal:</strong> <a href="https://www.saludconnutricion.com/" rel="noopener noreferrer" target="_blank">https://www.saludconnutricion.com/</a></li>
+          <li><strong>Licencia:</strong> <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0 Internacional</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- Barra de utilidades compartida (Buscador, Lector Documental y Preferencia de Idioma) -->
+    <nav class="toolbar" aria-label="Herramientas de lectura, búsqueda e idioma">
+      <div class="container toolbar-grid">
+        <div class="tool-group">
+          <label for="buscador-guia" class="tool-label">Buscar en protocolos y prospectiva:</label>
+          <div class="search-row">
+            <input
+              id="buscador-guia"
+              type="search"
+              placeholder="Ej. pgvector, RLS, WAI-AA, 27001, Salud..."
+              aria-describedby="estado-busqueda"
+            />
+            <button type="button" id="limpiar-busqueda" class="btn btn-secondary">Limpiar</button>
+          </div>
+          <p id="estado-busqueda" class="sr-only" aria-live="polite"></p>
+        </div>
+
+        <div class="tool-group">
+          <span class="tool-label">Lector documental integrado (Voz):</span>
+          <div class="reader-controls" role="group" aria-label="Controles del lector documental">
+            <button type="button" id="btn-leer" class="btn btn-primary">Leer artículo</button>
+            <button type="button" id="btn-pausar" class="btn btn-secondary" disabled>Pausar</button>
+            <button type="button" id="btn-detener" class="btn btn-secondary" disabled>Detener</button>
+            <label for="velocidad-voz" class="sr-only">Velocidad de lectura</label>
+            <select id="velocidad-voz" title="Velocidad de lectura">
+              <option value="0.85">0.85x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label for="selector-idioma-nav" class="tool-label">Idioma / Preferencia de navegador:</label>
+          <div class="lang-row">
+            <select id="selector-idioma-nav" aria-label="Seleccionar idioma o usar preferencia del navegador">
+              <option value="auto" selected>Automático (Navegador)</option>
+              <option value="es">Español (ES)</option>
+              <option value="eu">Euskara (EU)</option>
+              <option value="en">English (EN)</option>
+            </select>
+            <button type="button" id="btn-sincronizar-nav" class="btn btn-secondary" title="Aplicar configuración de idioma del navegador">
+              Sincronizar
+            </button>
+          </div>
+          <p id="aviso-traduccion-nav" class="micro-note">
+            Modo respetuoso con las preferencias del navegador (sin widgets externos restringidos).
+          </p>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Cuerpo principal con índice lateral y contenido complementario -->
+  <div class="container layout-grid">
+    <aside class="toc-sidebar" aria-label="Índice de protocolos y mejoras futuras">
+      <h2 class="toc-title">Índice Complementario</h2>
+      <ol class="toc-list">
+        <li><a href="#lectura-prospectiva">1. Lectura Prospectiva del Recurso</a></li>
+        <li><a href="#mejoras-futuras">2. Cinco Ejes de Mejora Futura</a></li>
+        <li><a href="#protocolos-estandares">3. Protocolos y Estándares (SaludconNutricion.com)</a></li>
+        <li><a href="#dossier-y-enlaces">4. Vinculación con el Informe y Originales</a></li>
+        <li><a href="#gobernanza-accesibilidad">5. Inclusión Digital, Seguridad y Licencia</a></li>
+      </ol>
+    </aside>
+
+    <main id="contenido-principal" class="main-content" role="main" tabindex="-1">
+      <!-- 1. LECTURA PROSPECTIVA -->
+      <section id="lectura-prospectiva" class="doc-section searchable-block" aria-labelledby="h-prospectiva">
+        <h2 id="h-prospectiva">Lectura Prospectiva del Estado Actual del Recurso</h2>
+        <p>
+          El núcleo del proyecto cuenta con una base sólida: el informe narrativo formativo sobre
+          <strong>Supabase</strong> y su arquitectura abierta sobre <strong>PostgreSQL</strong>
+          (Autenticación y Autorización, APIs REST/GraphQL, Realtime, File Storage, Edge Functions,
+          Inteligencia Artificial/Vectores/RAG, variables, marcadores, fórmulas y aplicaciones en
+          universidades, centros de investigación, salud y gobierno abierto), enlazado al repositorio
+          en GitHub (<strong>Papitxu1001Dentrix</strong>), a la organización
+          <strong>DigiThinkingers Dentrix Org-Memoria</strong> (proyecto
+          <em>salud-con-nutricion-digithinkingers</em>, ID <code>jjesoqawhpjfrygbjynh</code>) y a los
+          documentos originales <code>.docx</code> y <code>.Pdf</code> alojados en
+          <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>).
+        </p>
+        <blockquote class="quote-callout">
+          «Mirar este recurso con perspectiva de futuro significa diseñar una infraestructura abierta que
+          madure paso a paso junto al estudio, la investigación, la docencia y el servicio ciudadano.»
+        </blockquote>
+        <p>
+          A medida que el proyecto se lea, amplíe y conecte con fuentes abiertas, universidades,
+          centros de investigación y <strong>SaludconNutricion.com</strong>, conviene anticipar cinco
+          ejes estratégicos de crecimiento que respeten la integridad del manuscrito base.
+        </p>
+      </section>
+
+      <!-- 2. CINCO EJES DE MEJORA FUTURA -->
+      <section id="mejoras-futuras" class="doc-section searchable-block" aria-labelledby="h-mejoras">
+        <h2 id="h-mejoras">Mejoras Futuras de Alto Valor Añadido (Indagación, Deducción y Evolución)</h2>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-m1">
+          <h3 id="h-m1">1. Capa de Fuentes Abiertas, Académicas y Datos Públicos en Vivo</h3>
+          <p>
+            <strong>Diagnóstico:</strong> El informe señala con acierto el potencial de Supabase para
+            universidades, centros de investigación, salud y gobierno abierto, pero aún no expone un
+            catálogo verificable de repositorios abiertos, datasets públicos o estándares de interoperabilidad.
+          </p>
+          <p>
+            <strong>Mejora propuesta:</strong> Incorporar un módulo estructurado de <em>Fuentes y
+            Repositorios Abiertos</em> (con metadatos de origen, licencia, temática y ficha de utilidad
+            formativa) que pueda alimentarse tanto desde un archivo JSON/HTML estático como desde
+            PostgreSQL, facilitando estudios comparados o divulgación ciudadana.
+          </p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-m2">
+          <h3 id="h-m2">2. Evolución del Cuaderno Colaborativo y Trazabilidad Editorial</h3>
+          <p>
+            <strong>Diagnóstico:</strong> La tabla <code>guia_supabase_aportaciones</code> permite registrar
+            notas con <code>autor_alias</code>, <code>ambito</code> y <code>mensaje</code>, lo cual es un
+            excelente punto de partida, pero en un proyecto de lectura prolongada y estudio progresivo
+            conviene distinguir entre notas de lectura, citas de fuentes abiertas, hipótesis de
+            investigación y revisiones de versión.
+          </p>
+          <p>
+            <strong>Mejora propuesta:</strong> Añadir campos o etiquetas de tipo de nota (<em>Lectura</em>,
+            <em>Fuente Abierta</em>, <em>Hipótesis</em>, <em>Revisión</em>), versión del informe y enlace
+            de referencia, manteniendo siempre políticas <strong>RLS</strong> estrictas y sin exponer
+            datos sensibles ni credenciales privilegiadas.
+          </p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-m3">
+          <h3 id="h-m3">3. Búsqueda Semántica y Recuperación Contextual (Conexión Natural con el Informe)</h3>
+          <p>
+            <strong>Diagnóstico:</strong> Uno de los capítulos más potentes del texto es <em>Inteligencia
+            Artificial y Vectores</em> (<em>Embeddings</em>, búsqueda semántica, bases vectoriales,
+            <em>RAG</em>), mientras que el buscador actual del HTML filtra por coincidencia textual de palabras.
+          </p>
+          <p>
+            <strong>Mejora propuesta:</strong> En una fase futura, experimentar en un entorno de laboratorio
+            con <code>pgvector</code> en PostgreSQL para indexar fragmentos formativos o fichas de recursos
+            y mostrar cómo funciona en la práctica una búsqueda semántica frente a una búsqueda literal,
+            convirtiendo el propio proyecto en un laboratorio didáctico de su propio temario.
+          </p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-m4">
+          <h3 id="h-m4">4. Sincronización entre el Repositorio GitHub y los Canales de SaludconNutricion.com</h3>
+          <p>
+            <strong>Diagnóstico:</strong> Existen piezas valiosas repartidas entre el repositorio de GitHub
+            (<strong>Papitxu1001Dentrix</strong>), la organización de Supabase (<strong>DigiThinkingers
+            Dentrix Org-Memoria</strong>) y el servidor/portal de <strong>SaludconNutricion.com</strong>
+            (<em>20017 Altza</em>), incluidos los originales <code>.docx</code> y <code>.Pdf</code>.
+          </p>
+          <p>
+            <strong>Mejora propuesta:</strong> Establecer una convención de versiones y checksums/fechas
+            de actualización entre los documentos originales (<code>.docx</code> / <code>.Pdf</code>), el
+            HTML de la guía y las tablas de Supabase, de modo que cualquier lector o colaborador sepa en
+            todo momento qué edición está consultando y qué cambios se han incorporado.
+          </p>
+        </article>
+
+        <article class="sub-block searchable-block" aria-labelledby="h-m5">
+          <h3 id="h-m5">5. Recorridos Formativos Guiados por Perfil (Estudiante, Docente, Investigador, Ciudadanía)</h3>
+          <p>
+            <strong>Diagnóstico:</strong> La estructura actual sigue fielmente el orden narrativo del informe
+            original, lo cual es ideal para lectura lineal o por voz.
+          </p>
+          <p>
+            <strong>Mejora propuesta:</strong> Ofrecer rutas de lectura sugeridas (por ejemplo:
+            <em>Ruta Fundamental de Bases de Datos y APIs</em>, <em>Ruta de Datos Abiertos e
+            Investigación</em> y <em>Ruta de IA, Vectores y Gobernanza</em>) sin alterar la integridad
+            del texto original ni dificultar su lectura secuencial.
+          </p>
+        </article>
+      </section>
+
+      <!-- 3. PROTOCOLOS Y ESTÁNDARES DEL PROYECTO Y SALUDCONNUTRICION.COM -->
+      <section id="protocolos-estandares" class="doc-section searchable-block" aria-labelledby="h-protocolos">
+        <h2 id="h-protocolos">Protocolos y Estándares a Mantener en el Proyecto y en SaludconNutricion.com</h2>
+
+        <div class="domains-grid">
+          <article class="info-card searchable-block">
+            <h3>Protocolo de Fácil Visibilidad</h3>
+            <p>
+              Mantener superficies luminosas e intermedias de alto contraste, jerarquía tipográfica clara,
+              espaciado cómodo y ausencia de fondos oscuros o de bajo contraste que fatiguen la lectura
+              prolongada.
+            </p>
+          </article>
+
+          <article class="info-card searchable-block">
+            <h3>Accesibilidad Universal (WAI-AA / WCAG 2.1 · RD 1112/2018)</h3>
+            <p>
+              Conservar estructura HTML semántica, encabezados ordenados, enlaces descriptivos, foco visible
+              con teclado, regiones <code>aria-live</code> para avisos dinámicos, compatibilidad con líneas
+              Braille y lectores de pantalla, y verificación periódica en <strong>TAW</strong> y <strong>WAVE</strong>.
+            </p>
+          </article>
+
+          <article class="info-card searchable-block">
+            <h3>Seguridad y Privacidad (ISO/IEC 27001)</h3>
+            <p>
+              Mantener estrictamente separadas las claves públicas (<code>publishable</code> / <code>anon</code>
+              bajo <strong>RLS</strong>) de cualquier clave secreta o de administración (<code>service_role</code> /
+              <code>secret</code>), aplicar mínimo privilegio en PostgreSQL y procesar localmente en el
+              navegador las preferencias de idioma y datos de sesión del visitante.
+            </p>
+          </article>
+
+          <article class="info-card searchable-block">
+            <h3>Licencia Abierta y Citación (CC BY 4.0 Internacional)</h3>
+            <p>
+              Preservar visible la atribución y la licencia <strong>Creative Commons CC BY 4.0</strong> en los
+              archivos del proyecto, garantizando la trazabilidad de la autoría y la reutilización abierta.
+            </p>
+          </article>
+
+          <article class="info-card searchable-block">
+            <h3>Coherencia Multi-dispositivo y Continuidad Operativa</h3>
+            <p>
+              Asegurar que cada nuevo archivo o módulo mantenga rutas relativas limpias, nombres consistentes,
+              funcionamiento sin dependencias externas frágiles y compatibilidad tanto en escritorio (como
+              equipo Windows 10 en <em>20017 Altza</em>) como en dispositivos móviles y distintos navegadores.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. VINCULACIÓN CON EL INFORME PRINCIPAL Y ARCHIVOS ORIGINALES -->
+      <section id="dossier-y-enlaces" class="doc-section dossier-box" aria-labelledby="h-vinculos">
+        <h2 id="h-vinculos">Navegación Cruzada: Informe Principal y Documentos Originales</h2>
+        <p>
+          Accede al informe narrativo formativo principal o consulta directamente los archivos originales
+          generados en el servidor vinculado a <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>):
+        </p>
+        <div class="dossier-actions" role="group" aria-label="Enlaces de navegación cruzada y archivos originales">
+          <a class="dossier-card dossier-card--docx" href="index.html">
+            <span class="dossier-badge" aria-hidden="true">HTML ORIGEN · INFORME</span>
+            <strong class="dossier-title">Informe Narrativo Formativo Principal</strong>
+            <span class="dossier-desc">
+              Texto íntegro sobre Supabase, PostgreSQL, variables, fórmulas, aplicaciones y panel en vivo.
+            </span>
+            <span class="dossier-cta">Ir al informe principal →</span>
+          </a>
+
+          <a
+            class="dossier-card dossier-card--docx"
+            href="https://saludconnutricion.com/IndexServidorHogar20017Altza/GitHub/SUPABASE-Inform-Copilot1001Cortana-dia-30-Noviembre-a%C3%B1o-2026.docx"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="dossier-badge" aria-hidden="true">DOCX · EDICIÓN EDITABLE</span>
+            <strong class="dossier-title">Informe Original en Formato Word (.docx)</strong>
+            <span class="dossier-desc">
+              Documento original en servidor SaludconNutricion.com para revisión y gestión documental.
+            </span>
+            <span class="dossier-cta">Abrir o descargar DOCX →</span>
+          </a>
+
+          <a
+            class="dossier-card dossier-card--pdf"
+            href="https://saludconnutricion.com/IndexServidorHogar20017Altza/GitHub/SUPABASE-Inform-Copilot1001Cortana-dia-30-Noviembre-a%C3%B1o-2026.Pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="dossier-badge" aria-hidden="true">PDF · COPIA INSTITUCIONAL</span>
+            <strong class="dossier-title">Informe Original en Formato PDF (.Pdf)</strong>
+            <span class="dossier-desc">
+              Copia fija en servidor SaludconNutricion.com para archivo y consulta estable.
+            </span>
+            <span class="dossier-cta">Abrir o consultar PDF →</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 5. GOBERNANZA, ACCESIBILIDAD Y LICENCIA -->
+      <section id="gobernanza-accesibilidad" class="doc-section governance-box" aria-labelledby="h-gobernanza">
+        <h2 id="h-gobernanza">Compromiso de Inclusión Digital, Seguridad y Licencia</h2>
+        <p>
+          Este documento complementario se rige por el <strong>Protocolo de Fácil Visibilidad</strong>,
+          conformidad <strong>WAI-AA / WCAG 2.1</strong>, criterios inspirados en el
+          <strong>Real Decreto 1112/2018</strong>, buenas prácticas de seguridad <strong>ISO/IEC 27001</strong>
+          y licencia <strong>CC BY 4.0 Internacional</strong>.
+        </p>
+        <div class="audit-links">
+          <a class="audit-badge" href="https://www.w3.org/WAI/standards-guidelines/wcag/" rel="noopener noreferrer" target="_blank">WAI-AA · WCAG 2.1</a>
+          <a class="audit-badge" href="https://administracionelectronica.gob.es/" rel="noopener noreferrer" target="_blank">Real Decreto 1112/2018</a>
+          <a class="audit-badge" href="https://tawdis.net/" rel="noopener noreferrer" target="_blank">Validar Portal en TAW (Administración Pública)</a>
+          <a class="audit-badge" href="https://wave.webaim.org/" rel="noopener noreferrer" target="_blank">Auditar Código en WAVE Accessibility Suite</a>
+          <a class="audit-badge" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">Licencia CC BY 4.0 Internacional</a>
+        </div>
+        <p class="license-copy">
+          <strong>Licencia CC BY 4.0 Internacional:</strong> Esta obra está bajo una licencia de Creative Commons
+          que permite la redistribución, copia y adaptación de los contenidos en cualquier medio o formato, siempre
+          que se reconozca y cite adecuadamente la autoría original del proyecto.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pie de página con telemetría local (fecha/hora, idioma y zona horaria/procedencia del visitante) -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h3>Identidad y Ecosistema</h3>
+        <p><strong>Proyecto:</strong> Protocolos y Futuro Supabase · Papitxu1001Dentrix</p>
+        <p><strong>Organización:</strong> DigiThinkingers Dentrix Org-Memoria (Archivo-memoria-Euskadi &amp; Salud-con-Nutricion-DigitThinkingers)</p>
+        <p><strong>Portal:</strong> <a href="https://www.saludconnutricion.com/" rel="noopener noreferrer" target="_blank">https://www.saludconnutricion.com/</a></p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Estado de Sesión y Procedencia (Local)</h3>
+        <ul class="telemetry-list" aria-live="polite">
+          <li><strong>Fecha y hora actual:</strong> <span id="visitor-datetime">Cargando...</span></li>
+          <li><strong>Idioma del navegador:</strong> <span id="visitor-language">Detectando...</span></li>
+          <li><strong>Zona horaria / Procedencia estimada:</strong> <span id="visitor-origin">Detectando...</span></li>
+        </ul>
+        <p class="micro-note">Cálculo 100% local en el navegador del visitante, sin envío de datos a servidores externos.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Motor interactivo principal -->
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
