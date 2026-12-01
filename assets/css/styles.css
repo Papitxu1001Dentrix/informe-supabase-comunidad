@@ -737,3 +737,47 @@ input[type="search"] {
     break-inside: avoid;
   }
 }
+
+
+
+/* ==========================================================================
+   ENLACE PUENTE INSTITUCIONAL HACIA EL HTML COMPLEMENTARIO
+   ========================================================================== */
+.bridge-box {
+  background-color: var(--bg-surface-soft);
+  border-color: var(--brand-primary);
+}
+
+.bridge-actions {
+  margin-top: 1rem;
+}
+
+.bridge-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.2rem 1.35rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--brand-primary);
+  border-left: 6px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.bridge-cta:hover {
+  background-color: var(--bg-surface-tint);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-cta {
+    transition: none;
+  }
+  .bridge-cta:hover {
+    transform: none;
+  }
+}
