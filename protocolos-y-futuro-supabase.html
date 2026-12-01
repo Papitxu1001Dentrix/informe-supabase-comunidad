@@ -324,6 +324,810 @@
         </div>
       </section>
 
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 1 (AMPLIACIÓN INCREMENTAL): ANATOMÍA EDUCATIVA Y TÉCNICA DE
+     LA CONEXIÓN SUPABASE (CONFIGURACIÓN, POSTGREST, RPC Y SEGURIDAD RLS)
+     Compatible con Buscador, Lector por Voz y Protocolo Fácil Visibilidad
+     ========================================================================= -->
+<section id="modulo-01-anatomia-supabase" class="doc-section searchable-block" aria-labelledby="h-mod01-titulo">
+  <h2 id="h-mod01-titulo">Módulo 1 · Anatomía del Código: Conexión Real con Supabase y PostgreSQL</h2>
+  <p>
+    Este módulo explica de forma didáctica y transparente cómo dialogan el navegador, la interfaz HTML
+    y la base de datos <strong>PostgreSQL</strong> en el proyecto <strong>salud-con-nutricion-digithinkingers</strong>
+    (ID <code>jjesoqawhpjfrygbjynh</code>) dentro de la organización <strong>DigiThinkingers Dentrix Org-Memoria</strong>,
+    vinculado al repositorio <strong>Papitxu1001Dentrix</strong> y a <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>).
+  </p>
+
+  <blockquote class="quote-callout">
+    «Comprender una arquitectura abierta no consiste solo en hacerla funcionar: consiste en poder
+    leer cada variable, cada endpoint y cada regla de seguridad como una pieza clara de conocimiento.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod01-vars">
+    <h3 id="h-mod01-vars">1. Variables, Valores y Etiquetas de Configuración (ISO/IEC 27001)</h3>
+    <p>
+      En <code>assets/js/supabase-config.js</code> se encapsulan los parámetros públicos necesarios para
+      que el navegador identifique el proyecto sin exponer nunca claves privadas o de administración:
+    </p>
+    <ul class="clean-list">
+      <li><strong>Objeto contenedor:</strong> <code>window.SUPABASE_GUIA_CONFIG</code> protegido con <code>Object.freeze(...)</code> para evitar alteraciones accidentales en tiempo de ejecución.</li>
+      <li><strong>Variable <code>projectUrl</code>:</strong> Cadena <code>HTTPS</code> con la dirección base del proyecto (<code>https://jjesoqawhpjfrygbjynh.supabase.co</code>).</li>
+      <li><strong>Variable <code>anonKey</code>:</strong> Clave pública de acceso acotado (<code>sb_publishable_...</code>), diseñada para operar junto a políticas <strong>Row Level Security (RLS)</strong> en PostgreSQL.</li>
+      <li><strong>Variable <code>projectLabel</code> y <code>enabled</code>:</strong> Etiqueta descriptiva legible para el estado de conexión e interruptor booleano (<code>true</code> / <code>false</code>) de activación del módulo.</li>
+      <li><strong>Regla de seguridad:</strong> Jamás se incluyen claves privilegiadas (<code>service_role</code> o <code>secret</code>) ni contraseñas en archivos públicos del cliente.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod01-apis">
+    <h3 id="h-mod01-apis">2. APIs, Endpoints, Cabeceras y Funciones Operativas</h3>
+    <p>
+      El cliente en <code>assets/js/supabase-client.js</code> utiliza la API nativa <code>fetch()</code>
+      del navegador para comunicarse con la capa <strong>PostgREST</strong> de Supabase mediante tres operaciones principales:
+    </p>
+    <ul class="clean-list">
+      <li><strong>Lectura de catálogo (<code>GET</code>):</strong> Consulta <code>/rest/v1/guia_supabase_recursos</code> filtrando <code>activo=eq.true</code> y ordenando por <code>codigo.asc</code>.</li>
+      <li><strong>Ejecución de función en base de datos (<code>POST</code> RPC):</strong> Invoca <code>/rest/v1/rpc/obtener_resumen_guia_supabase</code> para obtener un objeto <code>JSONB</code> con el recuento de recursos, categorías y aportaciones.</li>
+      <li><strong>Registro de nota comunitaria (<code>POST</code>):</strong> Envía un objeto JSON (<code>autor_alias</code>, <code>ambito</code>, <code>mensaje</code>) a <code>/rest/v1/guia_supabase_aportaciones</code> con cabecera <code>Prefer: return=minimal</code>.</li>
+      <li><strong>Cabeceras obligatorias:</strong> <code>apikey</code> y <code>Authorization: Bearer &lt;clave_publica&gt;</code>, junto a <code>Content-Type: application/json</code>.</li>
+      <li><strong>Función defensiva <code>escapeHtml(text)</code>:</strong> Neutraliza caracteres HTML antes de inyectar contenido dinámico en el DOM, previniendo inyección de marcado.</li>
+    </ul>
+    <p class="flow-diagram">
+      <strong>Flujo Operativo:</strong> Interfaz HTML → <code>fetch()</code> con Cabeceras → PostgREST / RPC → Política RLS → PostgreSQL → Respuesta JSON
+    </p>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod01-sql">
+    <h3 id="h-mod01-sql">3. Comandos SQL, Restricciones y Políticas RLS en PostgreSQL</h3>
+    <p>
+      En <code>supabase/schema.sql</code> se define el contrato de datos y seguridad directamente en el motor relacional:
+    </p>
+    <ul class="clean-list">
+      <li><strong>Definición de tablas (<code>CREATE TABLE IF NOT EXISTS</code>):</strong> Estructura <code>guia_supabase_recursos</code> (con clave primaria <code>UUID</code> y restricción <code>CHECK</code> de categoría) y <code>guia_supabase_aportaciones</code> (con validación de longitud en <code>autor_alias</code> y <code>mensaje</code>).</li>
+      <li><strong>Optimización de consulta (<code>CREATE INDEX</code>):</strong> Índices parciales sobre registros activos y aprobados para acelerar lecturas frecuentes.</li>
+      <li><strong>Función declarativa (<code>CREATE OR REPLACE FUNCTION ... RETURNS JSONB</code>):</strong> Centraliza el cálculo agregado en el servidor de base de datos.</li>
+      <li><strong>Seguridad por fila (<code>ALTER TABLE ... ENABLE ROW LEVEL SECURITY</code> + <code>CREATE POLICY</code>):</strong> Permite lectura pública de datos aprobados/activos e inserción controlada con longitud verificada, bloqueando modificaciones o borrados anónimos.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod01-formulas">
+    <h3 id="h-mod01-formulas">4. Fórmulas Instructivas de Diseño y Gobernanza</h3>
+    <ul class="formula-list">
+      <li><strong>Acceso Público Seguro</strong> = Clave Pública (<code>anon</code> / <code>publishable</code>) + RLS Activo + Políticas Mínimas</li>
+      <li><strong>Trazabilidad Documental</strong> = Código Identificador + Metadatos de Origen + Licencia CC BY 4.0</li>
+      <li><strong>Inclusión Digital Efectiva</strong> = Estructura Semántica + Fácil Visibilidad (WAI-AA / RD 1112/2018) + Pruebas Reales</li>
+    </ul>
+  </article>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 2 (AMPLIACIÓN INCREMENTAL): FUENTES ABIERTAS, TRAZABILIDAD
+     EDITORIAL Y RECORRIDOS FORMATIVOS CON SUPABASE (DATOS + DOCUMENTACIÓN)
+     ========================================================================= -->
+<section id="modulo-02-fuentes-y-trazabilidad" class="doc-section searchable-block" aria-labelledby="h-mod02-titulo">
+  <h2 id="h-mod02-titulo">Módulo 2 · Fuentes Abiertas, Trazabilidad Editorial y Recorridos Formativos</h2>
+  <p>
+    Este módulo amplía la arquitectura de <strong>salud-con-nutricion-digithinkingers</strong>
+    (<code>jjesoqawhpjfrygbjynh</code>) en <strong>DigiThinkingers Dentrix Org-Memoria</strong> con dos
+    nuevas tablas reales en <strong>PostgreSQL</strong> (<code>guia_fuentes_abiertas</code> y
+    <code>guia_trazabilidad_editorial</code>) y la función <code>obtener_resumen_mod02_supabase()</code>,
+    explicando cada elemento y conectándolo con el navegador.
+  </p>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod02-explicacion">
+    <h3 id="h-mod02-explicacion">Anatomía de las Nuevas Tablas, Funciones, Reglas y Fórmulas</h3>
+    <ul class="clean-list">
+      <li><strong>Tabla <code>public.guia_fuentes_abiertas</code>:</strong> Cataloga recursos abiertos, repositorios, salud/nutrición, gobierno abierto y memoria local con campos <code>codigo_fuente</code>, <code>nombre_fuente</code>, <code>categoria_tematica</code>, <code>licencia_o_acceso</code>, <code>url_referencia</code>, <code>utilidad_formativa</code> y <code>ruta_sugerida</code>.</li>
+      <li><strong>Tabla <code>public.guia_trazabilidad_editorial</code>:</strong> Clasifica cada apunte mediante <code>tipo_registro</code> (<code>Lectura</code>, <code>Fuente Abierta</code>, <code>Hipotesis</code>, <code>Revision</code>) y <code>version_informe</code> (<code>v1.0-2026-12</code>).</li>
+      <li><strong>Función <code>obtener_resumen_mod02_supabase()</code>:</strong> Devuelve en formato <code>JSONB</code> el total de fuentes activas, registros de trazabilidad e hipótesis registradas.</li>
+      <li><strong>Seguridad RLS (ISO/IEC 27001):</strong> Permite lectura pública (<code>SELECT</code>) de registros activos/aprobados e inserción acotada (<code>INSERT</code>) con validación de longitud y valores permitidos, sin exponer claves privadas.</li>
+      <li><strong>Fórmula de Estudio Estructurado:</strong> <em>Trazabilidad Editorial</em> = Tipo de Registro + Versión del Informe + Verificación de Fuente + Licencia CC BY 4.0.</li>
+    </ul>
+  </article>
+
+  <p id="mod02-live-status" class="quote-callout" aria-live="polite">
+    Preparando consulta en vivo de fuentes abiertas y trazabilidad editorial...
+  </p>
+
+  <ul id="mod02-live-metrics" class="formula-list" aria-label="Indicadores del Módulo 2 en PostgreSQL"></ul>
+
+  <h3>Catálogo de Fuentes Abiertas y Recorridos Formativos (Desde PostgreSQL)</h3>
+  <div id="mod02-fuentes-grid" class="cards-grid"></div>
+
+  <h3>Registro de Trazabilidad Editorial (Lectura · Fuente Abierta · Hipótesis · Revisión)</h3>
+  <form id="mod02-trazabilidad-form" class="sub-block" aria-label="Registrar entrada de trazabilidad editorial">
+    <p>
+      <label for="mod02-autor" class="tool-label">Autor / Alias:</label>
+      <input id="mod02-autor" name="mod02-autor" type="text" maxlength="80" required placeholder="Ej. Dentrix / Investigador / Docente" />
+    </p>
+    <p>
+      <label for="mod02-tipo" class="tool-label">Tipo de registro:</label>
+      <select id="mod02-tipo" name="mod02-tipo">
+        <option value="Lectura">Lectura</option>
+        <option value="Fuente Abierta">Fuente Abierta</option>
+        <option value="Hipotesis">Hipotesis</option>
+        <option value="Revision">Revision</option>
+      </select>
+    </p>
+    <p>
+      <label for="mod02-titulo" class="tool-label">Título breve de la anotación:</label>
+      <input id="mod02-titulo" name="mod02-titulo" type="text" maxlength="140" required placeholder="Ej. Aplicación de pgvector a fichas formativas" />
+    </p>
+    <p>
+      <label for="mod02-contenido" class="tool-label">Contenido o referencia:</label>
+      <input id="mod02-contenido" name="mod02-contenido" type="text" maxlength="800" required placeholder="Describe la observación, fuente o hipótesis..." />
+    </p>
+    <button type="submit" class="btn btn-primary">Registrar en Trazabilidad (Supabase)</button>
+    <p id="mod02-form-feedback" class="micro-note" aria-live="polite"></p>
+  </form>
+
+  <ul id="mod02-trazabilidad-lista" class="clean-list" aria-label="Entradas de trazabilidad editorial registradas"></ul>
+</section>
+
+
+
+
+
+
+
+
+
+      
+
+
+  <!-- =========================================================================
+     MÓDULO 3 (AMPLIACIÓN INCREMENTAL): RECORRIDOS FORMATIVOS GUIADOS POR
+     PERFIL Y CONTROL DE VERSIONES ENTRE GITHUB, SUPABASE Y SALUDCONNUTRICION
+     ========================================================================= -->
+<section id="modulo-03-recorridos-y-versionado" class="doc-section searchable-block" aria-labelledby="h-mod03-titulo">
+  <h2 id="h-mod03-titulo">Módulo 3 · Recorridos Formativos por Perfil y Control de Versiones</h2>
+  <p>
+    Este bloque añade dos herramientas prácticas pensadas para el estudio progresivo y la coordinación
+    documental del ecosistema <strong>Papitxu1001Dentrix</strong>, <strong>DigiThinkingers Dentrix Org-Memoria</strong>
+    (proyecto <code>salud-con-nutricion-digithinkingers</code>, ID <code>jjesoqawhpjfrygbjynh</code>) y
+    <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>), manteniendo intacto el orden narrativo
+    original para lectura lineal o por voz.
+  </p>
+
+  <blockquote class="quote-callout">
+    «Cada lector llega con una pregunta distinta —aprender las bases, investigar, enseñar o aplicar
+    datos abiertos—, y una buena arquitectura permite orientar el recorrido sin fragmentar la obra.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod03-rutas">
+    <h3 id="h-mod03-rutas">1. Selector de Recorridos Formativos Guiados por Perfil</h3>
+    <p>
+      Elige un perfil para destacar los apartados y módulos recomendados según tu objetivo formativo,
+      o pulsa <em>Mostrar todo el informe</em> para restaurar la vista completa:
+    </p>
+
+    <div class="reader-controls" role="group" aria-label="Seleccionar recorrido formativo por perfil">
+      <button type="button" class="btn btn-primary" data-perfil-ruta="todos">Mostrar todo el informe</button>
+      <button type="button" class="btn btn-secondary" data-perfil-ruta="estudiante">Perfil Estudiante (Bases y APIs)</button>
+      <button type="button" class="btn btn-secondary" data-perfil-ruta="docente">Perfil Docente (Didáctica y Rutas)</button>
+      <button type="button" class="btn btn-secondary" data-perfil-ruta="investigador">Perfil Investigador (Datos, RLS y Vectores)</button>
+      <button type="button" class="btn btn-secondary" data-perfil-ruta="ciudadania">Perfil Ciudadanía (Salud y Gobierno Abierto)</button>
+    </div>
+
+    <p id="mod03-ruta-descripcion" class="micro-note" aria-live="polite">
+      Recorrido activo: Vista completa del informe narrativo, módulos técnicos, dossier original y gobernanza.
+    </p>
+
+    <ul id="mod03-ruta-pasos" class="clean-list" aria-label="Pasos sugeridos del recorrido seleccionado">
+      <li><strong>Paso 1:</strong> Revisa Introducción, Filosofía Fundamental y Componentes Tecnológicos en el informe principal.</li>
+      <li><strong>Paso 2:</strong> Consulta Variables, Marcadores, Fórmulas y Potencialidades para Universidades e Investigación.</li>
+      <li><strong>Paso 3:</strong> Examina los Módulos 1 y 2 para entender la conexión real con PostgreSQL / Supabase bajo RLS.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod03-versiones">
+    <h3 id="h-mod03-versiones">2. Convención de Versiones, Trazabilidad y Estándares del Ecosistema</h3>
+    <p>
+      Para mantener coherencia entre el repositorio en GitHub (<strong>Papitxu1001Dentrix</strong>), el
+      proyecto de Supabase (<strong>salud-con-nutricion-digithinkingers</strong>) y los archivos
+      alojados en <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>), se establece esta matriz
+      de referencia:
+    </p>
+
+    <ul class="clean-list">
+      <li><strong>Informe Original Copilot / Cortana (.docx y .Pdf):</strong> Edición base fechada el 30 de noviembre de 2026, alojada en el directorio de <code>SaludconNutricion.com</code> vinculado a <em>20017 Altza</em>.</li>
+      <li><strong>Capa Web HTML / CSS / JS (Papitxu1001Dentrix):</strong> Estructura modular con Protocolo de Fácil Visibilidad, accesibilidad WAI-AA / WCAG 2.1 y Real Decreto 1112/2018, lector por voz y telemetría 100 % local.</li>
+      <li><strong>Capa de Datos y Seguridad (DigiThinkingers Dentrix Org-Memoria):</strong> Tablas PostgreSQL con Row Level Security (RLS), función RPC de resumen y uso exclusivo de URL pública más clave <code>publishable</code> (<code>sb_publishable_...</code>) conforme a ISO/IEC 27001.</li>
+      <li><strong>Licencia y Citación:</strong> Obra abierta bajo <strong>CC BY 4.0 Internacional</strong>, preservando autoría y trazabilidad en cada ampliación.</li>
+    </ul>
+
+    <ul class="formula-list">
+      <li><strong>Coherencia de Edición</strong> = Versión Documental + Fecha de Revisión + Origen Verificado + Licencia CC BY 4.0</li>
+      <li><strong>Lectura Adaptada</strong> = Orden Narrativo Íntegro + Ruta Sugerida por Perfil + Accesibilidad WAI-AA</li>
+    </ul>
+  </article>
+</section>
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 4 (AMPLIACIÓN INCREMENTAL): LABORATORIO DIDÁCTICO DE BÚSQUEDA
+     SEMÁNTICA, VECTORES (EMBEDDINGS / PGVECTOR) Y RECUPERACIÓN CONTEXTUAL
+     ========================================================================= -->
+<section id="modulo-04-laboratorio-pgvector" class="doc-section searchable-block" aria-labelledby="h-mod04-titulo">
+  <h2 id="h-mod04-titulo">Módulo 4 · Laboratorio Didáctico: Vectores, Búsqueda Semántica y RAG</h2>
+  <p>
+    Mientras el buscador principal filtra por coincidencia textual directa, los sistemas basados en
+    <strong>embeddings</strong> y <strong>vectores</strong> en <strong>PostgreSQL</strong> (mediante
+    extensiones como <code>pgvector</code>) representan significados en espacios numéricos para
+    recuperar bloques conceptualmente afines incluso cuando el usuario usa palabras distintas.
+  </p>
+
+  <blockquote class="quote-callout">
+    «La búsqueda literal responde a la palabra exacta; la búsqueda semántica acerca el sentido de la
+    pregunta al contexto del conocimiento almacenado.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod04-conceptos">
+    <h3 id="h-mod04-conceptos">1. Piezas Fundamentales de una Arquitectura Vectorial sobre PostgreSQL</h3>
+    <ul class="clean-list">
+      <li><strong>Fragmentación (Chunking):</strong> División del informe o de fichas de estudio en unidades coherentes con su identificador, título y origen.</li>
+      <li><strong>Embedding (Vector numérico):</strong> Arreglo ordenado de números (por ejemplo, de dimensión 384, 768 o 1536) que codifica rasgos semánticos del fragmento.</li>
+      <li><strong>Índice vectorial en PostgreSQL (<code>pgvector</code>):</strong> Estructura de consulta (como <code>HNSW</code> o <code>IVFFlat</code>) integrada en la misma base de datos relacional junto a tablas y reglas <strong>RLS</strong>.</li>
+      <li><strong>Recuperación Aumentada por Generación (RAG):</strong> Proceso en el que primero se recuperan los fragmentos más relevantes por similitud y luego se contextualiza la respuesta o el estudio.</li>
+    </ul>
+    <p class="flow-diagram">
+      <strong>Flujo RAG Conceptual:</strong> Consulta del Usuario → Vectorización → Similitud en PostgreSQL (pgvector) → Fragmentos Contextuales → Síntesis Formativa
+    </p>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod04-simulador">
+    <h3 id="h-mod04-simulador">2. Explorador Didáctico de Conceptos Afines (Laboratorio Local)</h3>
+    <p>
+      Escribe una idea, necesidad o tema (por ejemplo: <em>datos abiertos en salud</em>,
+      <em>proteger filas de usuarios</em>, <em>eventos en tiempo real</em> o <em>leer en voz alta y accesibilidad</em>)
+      para ver qué ejes del informe y del proyecto se relacionan semánticamente:
+    </p>
+
+    <div class="search-row">
+      <label for="mod04-consulta-semantica" class="sr-only">Consulta conceptual para explorar afinidad temática</label>
+      <input
+        id="mod04-consulta-semantica"
+        type="text"
+        maxlength="240"
+        placeholder="Ej. proteger datos con permisos, salud pública, eventos en vivo, accesibilidad..."
+      />
+      <button type="button" id="mod04-btn-explorar" class="btn btn-primary">Explorar afinidad temática</button>
+    </div>
+
+    <p id="mod04-estado" class="micro-note" aria-live="polite">
+      Laboratorio listo: introduce una consulta conceptual para calcular afinidad temática sobre el temario.
+    </p>
+
+    <div id="mod04-resultados" class="cards-grid" aria-label="Bloques afines encontrados"></div>
+  </article>
+</section>
+
+
+      
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 5 (AMPLIACIÓN INCREMENTAL): PROTOCOLOS OPERATIVOS DE ACCESIBILIDAD,
+     FÁCIL VISIBILIDAD Y SEGURIDAD DE LA INFORMACIÓN (ISO/IEC 27001)
+     ========================================================================= -->
+<section id="modulo-05-auditoria-iso-accesibilidad" class="doc-section searchable-block" aria-labelledby="h-mod05-titulo">
+  <h2 id="h-mod05-titulo">Módulo 5 · Protocolos Operativos: Fácil Visibilidad, Accesibilidad y ISO/IEC 27001</h2>
+  <p>
+    Este módulo reúne los criterios prácticos que gobiernan el desarrollo del proyecto en
+    <strong>Papitxu1001Dentrix</strong>, la organización <strong>DigiThinkingers Dentrix Org-Memoria</strong>
+    (<code>salud-con-nutricion-digithinkingers</code>, ID <code>jjesoqawhpjfrygbjynh</code>) y el
+    estándar del portal <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>), integrando
+    accesibilidad universal y gestión de seguridad de la información.
+  </p>
+
+  <blockquote class="quote-callout">
+    «La seguridad protege la integridad y la confianza del sistema; la accesibilidad garantiza que
+    ninguna persona quede excluida del conocimiento abierto.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod05-controles">
+    <h3 id="h-mod05-controles">1. Desglose Técnico de Estándares y Controles Aplicados</h3>
+    <ul class="clean-list">
+      <li><strong>Protocolo de Fácil Visibilidad:</strong> Uso de superficies claras e intermedias de alto contraste, tipografía legible, espaciado amplio y ausencia de fondos oscuros fatigantes para lectura prolongada.</li>
+      <li><strong>WAI-AA / WCAG 2.1 y Real Decreto 1112/2018:</strong> Jerarquía de encabezados ordenada, enlace de salto directo (<code>.skip-link</code>), foco visible con teclado (<code>:focus-visible</code>), avisos en vivo (<code>aria-live</code>), lectura por voz y compatibilidad con lectores de pantalla y líneas Braille.</li>
+      <li><strong>Seguridad ISO/IEC 27001 y RLS en Supabase:</strong> Control de acceso de mínimo privilegio, separación estricta entre clave pública <code>publishable</code> (<code>sb_publishable_...</code>) y claves secretas/administrativas (nunca expuestas en código cliente), validación de entradas y políticas <strong>Row Level Security (RLS)</strong> en PostgreSQL.</li>
+      <li><strong>Privacidad Local en el Navegador:</strong> Detección de idioma, zona horaria y reloj local ejecutada directamente en el navegador del visitante sin envíos innecesarios a terceros.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod05-checklist">
+    <h3 id="h-mod05-checklist">2. Lista Interactiva de Autoevaluación del Recurso</h3>
+    <p>
+      Marca cada criterio a medida que revises el despliegue en tu navegador o en tu entorno
+      (<strong>Windows 10 · 20017 Altza</strong>) para calcular el nivel de verificación del bloque:
+    </p>
+
+    <div id="mod05-checklist-items" class="sub-block" role="group" aria-label="Criterios de verificación de protocolos">
+      <p>
+        <label>
+          <input type="checkbox" class="mod05-check" />
+          <strong>Visibilidad y Contraste:</strong> Paleta clara/intermedia activa y sin bloques difíciles de leer.
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" class="mod05-check" />
+          <strong>Teclado, Voz y Lectores de Pantalla:</strong> Navegación con <code>Tab</code>, salto al contenido y lector documental operativos.
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" class="mod05-check" />
+          <strong>Seguridad de Claves y RLS:</strong> Solo clave pública <code>publishable</code> en cliente y políticas RLS activas en PostgreSQL.
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" class="mod05-check" />
+          <strong>Atribución y Licencia CC BY 4.0:</strong> Créditos del proyecto, enlaces a <code>SaludconNutricion.com</code> y licencia CC BY 4.0 visibles.
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" class="mod05-check" />
+          <strong>Validación Externa Periódica:</strong> Revisión programada con herramientas como <strong>TAW</strong> y <strong>WAVE</strong>.
+        </label>
+      </p>
+    </div>
+
+    <p id="mod05-progreso" class="quote-callout" aria-live="polite">
+      Verificación completada: 0 de 5 criterios marcados (0 %).
+    </p>
+  </article>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 6 (AMPLIACIÓN INCREMENTAL): ÍNDICES VECTORIALES EN PGVECTOR
+     (HNSW VS. IVFFLAT) Y EXPLORADOR DE FÓRMULAS FORMATIVAS DEL PROYECTO
+     ========================================================================= -->
+<section id="modulo-06-indices-pgvector-y-flujo-datos" class="doc-section searchable-block" aria-labelledby="h-mod06-titulo">
+  <h2 id="h-mod06-titulo">Módulo 6 · Índices en pgvector (HNSW vs. IVFFlat) y Fórmulas Formativas</h2>
+  <p>
+    Al proyectar el informe hacia el capítulo de <strong>Inteligencia Artificial y Vectores</strong> en
+    <strong>PostgreSQL</strong> (<strong>Supabase</strong> · <code>salud-con-nutricion-digithinkingers</code>),
+    conviene comprender cómo se indexan los vectores para acelerar la búsqueda por similitud sin
+    perder rigor técnico.
+  </p>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod06-indices">
+    <h3 id="h-mod06-indices">1. Comparativa Didáctica: Índice HNSW frente a Índice IVFFlat</h3>
+    <ul class="clean-list">
+      <li><strong>HNSW (Hierarchical Navigable Small World):</strong> Construye un grafo multicapa para recorrer vecinos cercanos con alta velocidad y buen equilibrio entre rapidez y recuperación (<em>recall</em>), sin requerir paso de entrenamiento previo sobre los datos de la tabla, aunque consume más memoria y tarda más en construirse.</li>
+      <li><strong>IVFFlat (Inverted File with Flat quantization):</strong> Divide los vectores en listas o clústeres y consulta solo los subconjuntos más cercanos al vector de entrada; ofrece menor consumo de memoria y construcción más rápida, pero suele exigir ajuste fino para igualar el rendimiento de consulta de HNSW.</li>
+      <li><strong>Integración con Gobernanza:</strong> Al residir dentro de PostgreSQL, ambos enfoques conviven con tablas relacionales, metadatos de licencia y políticas de acceso.</li>
+    </ul>
+    <p class="flow-diagram">
+      <strong>Decisión de Arquitectura:</strong> Mayor Velocidad/Recall y Datos Cambiantes → <strong>HNSW</strong> | Menor Memoria y Carga Inicial Rápida → <strong>IVFFlat</strong>
+    </p>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod06-formulas">
+    <h3 id="h-mod06-formulas">2. Selector Didáctico de Fórmulas Conceptuales</h3>
+    <p>
+      Elige una fórmula de estudio para revisar su lectura explicativa aplicada a proyectos educativos,
+      sanitarios, académicos y de datos abiertos:
+    </p>
+
+    <div class="reader-controls" role="group" aria-label="Seleccionar fórmula conceptual">
+      <button type="button" class="btn btn-primary" data-formula-key="conocimiento">Conocimiento = Datos + Contexto</button>
+      <button type="button" class="btn btn-secondary" data-formula-key="utilidad">Utilidad = Información × Accesibilidad</button>
+      <button type="button" class="btn btn-secondary" data-formula-key="innovacion">Innovación = Tecnología × Comunidad</button>
+      <button type="button" class="btn btn-secondary" data-formula-key="ia">IA = Datos + Modelos + Contexto</button>
+    </div>
+
+    <div id="mod06-formula-detalle" class="sub-block" aria-live="polite">
+      <h3>Conocimiento = Datos + Contexto</h3>
+      <p>
+        Un registro aislado en una tabla es solo un dato; cobra sentido formativo o científico cuando
+        se vincula con su origen, fecha, ámbito temático, metodología y licencia abierta.
+      </p>
+    </div>
+  </article>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 7 (AMPLIACIÓN INCREMENTAL): ARQUITECTURA DE FUENTES ABIERTAS,
+     METADATOS, INTEROPERABILIDAD Y APLICACIÓN SECTORIAL
+     ========================================================================= -->
+<section id="modulo-07-arquitectura-datos-abiertos" class="doc-section searchable-block" aria-labelledby="h-mod07-titulo">
+  <h2 id="h-mod07-titulo">Módulo 7 · Fuentes Abiertas, Metadatos e Interoperabilidad Sectorial</h2>
+  <p>
+    Este módulo profundiza en cómo organizar fuentes de información abiertas, repositorios académicos,
+    indicadores de salud y nutrición y portales de gobierno abierto dentro del ecosistema
+    <strong>Papitxu1001Dentrix</strong>, <strong>DigiThinkingers Dentrix Org-Memoria</strong>
+    (<code>salud-con-nutricion-digithinkingers</code>, ID <code>jjesoqawhpjfrygbjynh</code>) y
+    <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>), cuidando siempre la procedencia y la
+    licencia abierta.
+  </p>
+
+  <blockquote class="quote-callout">
+    «Un dato abierto sin metadatos, origen verificable ni licencia clara es solo un archivo suelto;
+    con estructura y trazabilidad se convierte en bien común verificable.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod07-metadatos">
+    <h3 id="h-mod07-metadatos">1. Anatomía de una Ficha de Fuente Abierta Fiable</h3>
+    <ul class="clean-list">
+      <li><strong>Identificador único (<code>codigo_fuente</code>):</strong> Clave legible y estable para citar el recurso en informes, tablas o notas de estudio.</li>
+      <li><strong>Origen y entidad responsable:</strong> Institución, organización, repositorio o portal que publica o custodia el recurso (por ejemplo, <code>github.com/Papitxu1001Dentrix</code>, <code>github.com/supabase/supabase</code> o <code>SaludconNutricion.com</code>).</li>
+      <li><strong>Licencia o condiciones de uso:</strong> Especificación explícita de si el recurso es de código abierto, estándar público, licencia <strong>CC BY 4.0 Internacional</strong> o recurso de consulta con condiciones propias.</li>
+      <li><strong>Ámbito temático y utilidad formativa:</strong> Qué aporta el recurso al estudio, la docencia, la investigación, la nutrición/salud o la transparencia pública.</li>
+      <li><strong>Fecha / versión de revisión:</strong> Permite saber qué edición fue consultada o validada.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod07-filtro">
+    <h3 id="h-mod07-filtro">2. Explorador de Ámbitos de Aplicación Abierta</h3>
+    <p>
+      Selecciona un ámbito para revisar sus líneas de trabajo, buenas prácticas y conexión con el informe:
+    </p>
+
+    <div class="reader-controls" role="group" aria-label="Filtrar ámbitos de aplicación abierta">
+      <button type="button" class="btn btn-primary" data-ambito-key="todos">Todos los ámbitos</button>
+      <button type="button" class="btn btn-secondary" data-ambito-key="universidad">Universidades e Investigación</button>
+      <button type="button" class="btn btn-secondary" data-ambito-key="salud">Salud y Nutrición</button>
+      <button type="button" class="btn btn-secondary" data-ambito-key="gobierno">Gobierno Abierto</button>
+      <button type="button" class="btn btn-secondary" data-ambito-key="memoria">Memoria y Ecosistema Local</button>
+    </div>
+
+    <div id="mod07-ambitos-grid" class="cards-grid" aria-label="Fichas de ámbitos de aplicación"></div>
+  </article>
+</section>
+
+
+
+
+
+
+
+
+      
+
+
+
+
+
+
+
+
+      <!-- =========================================================================
+     MÓDULO 8 (AMPLIACIÓN INCREMENTAL): ANATOMÍA DE PETICIONES REST / RPC,
+     PARÁMETROS DE FILTRO Y LECTURA DE RESPUESTAS HTTP EN POSTGRESQL
+     ========================================================================= -->
+<section id="modulo-08-operaciones-postgrest-y-rpc" class="doc-section searchable-block" aria-labelledby="h-mod08-titulo">
+  <h2 id="h-mod08-titulo">Módulo 8 · Anatomía de Operaciones REST, RPC y Respuestas HTTP</h2>
+  <p>
+    Para estudiar cómo funciona la comunicación con <strong>PostgreSQL</strong> a través de la API REST
+    y las funciones RPC en <strong>salud-con-nutricion-digithinkingers</strong>
+    (<code>https://jjesoqawhpjfrygbjynh.supabase.co</code>), este módulo detalla la estructura de las
+    operaciones y permite inspeccionar ejemplos didácticos paso a paso.
+  </p>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod08-elementos">
+    <h3 id="h-mod08-elementos">1. Elementos Clave de Cada Petición</h3>
+    <ul class="clean-list">
+      <li><strong>Endpoint base:</strong> <code>https://jjesoqawhpjfrygbjynh.supabase.co/rest/v1/</code> seguido del nombre de la tabla o de <code>/rpc/&lt;funcion&gt;</code>.</li>
+      <li><strong>Método HTTP:</strong> <code>GET</code> para leer registros; <code>POST</code> para insertar filas o invocar una función RPC.</li>
+      <li><strong>Parámetros de consulta (en <code>GET</code>):</strong> <code>select=</code> define las columnas devueltas, filtros como <code>activo=eq.true</code> acotan las filas y <code>order=</code> ordena los resultados.</li>
+      <li><strong>Cabeceras de autenticación y formato:</strong> <code>apikey</code>, <code>Authorization: Bearer &lt;clave_publica&gt;</code> y <code>Content-Type: application/json</code>; en inserciones puede añadirse <code>Prefer: return=minimal</code>.</li>
+      <li><strong>Respuestas HTTP frecuentes:</strong> <code>200 OK</code> o <code>201 Created</code> cuando la operación es válida y permitida por RLS; <code>400</code> si hay error de sintaxis o restricción de tabla; <code>401</code> o <code>403</code> si falta credencial o la política RLS deniega el acceso; <code>404</code> si la tabla o función RPC aún no existe.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod08-simulador">
+    <h3 id="h-mod08-simulador">2. Inspector Didáctico de Operaciones</h3>
+    <p>
+      Elige una operación para ver su estructura teórica, su propósito y qué comprobar si ocurre un error:
+    </p>
+
+    <div class="reader-controls" role="group" aria-label="Seleccionar operación didáctica">
+      <button type="button" class="btn btn-primary" data-op-key="get-recursos">GET Recursos Activos</button>
+      <button type="button" class="btn btn-secondary" data-op-key="post-rpc">POST RPC Resumen</button>
+      <button type="button" class="btn btn-secondary" data-op-key="post-nota">POST Insertar Aportación</button>
+    </div>
+
+    <div id="mod08-op-detalle" class="sub-block" aria-live="polite">
+      <h3>GET · Consulta de Recursos Activos</h3>
+      <p><strong>Ruta conceptual:</strong> <code>/rest/v1/guia_supabase_recursos?select=codigo,categoria,titulo,descripcion&amp;activo=eq.true&amp;order=codigo.asc</code></p>
+      <p><strong>Propósito:</strong> Recupera únicamente los recursos marcados como activos (<code>activo = true</code>) respetando la política de lectura pública en RLS.</p>
+      <p><strong>Si devuelve 404:</strong> Comprueba que el script SQL que crea <code>guia_supabase_recursos</code> ya se haya ejecutado en el SQL Editor del proyecto.</p>
+    </div>
+  </article>
+</section>
+
+
+
+      
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 9 (AMPLIACIÓN INCREMENTAL): POLÍTICAS ROW LEVEL SECURITY (RLS)
+     EN POSTGRESQL Y DEFENSA EN PROFUNDIDAD (ISO/IEC 27001)
+     ========================================================================= -->
+<section id="modulo-09-politicas-rls-y-defensa-en-profundidad" class="doc-section searchable-block" aria-labelledby="h-mod09-titulo">
+  <h2 id="h-mod09-titulo">Módulo 9 · Políticas RLS en PostgreSQL y Defensa en Profundidad</h2>
+  <p>
+    En una arquitectura abierta conectada desde el navegador hacia <strong>PostgreSQL</strong> en
+    <strong>salud-con-nutricion-digithinkingers</strong> (<code>jjesoqawhpjfrygbjynh</code>), la seguridad
+    no depende únicamente del código de la interfaz: se refuerza dentro de la propia base de datos
+    mediante <strong>Row Level Security (RLS)</strong>.
+  </p>
+
+  <blockquote class="quote-callout">
+    «La defensa en profundidad coloca controles en la base de datos misma para que las reglas de
+    acceso se cumplan con independencia de cómo o desde dónde se consulte el sistema.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod09-reglas">
+    <h3 id="h-mod09-reglas">1. Anatomía de RLS en PostgreSQL</h3>
+    <ul class="clean-list">
+      <li><strong>Activación por tabla (<code>ALTER TABLE ... ENABLE ROW LEVEL SECURITY</code>):</strong> Una vez habilitado RLS, si no existen políticas aplicables, PostgreSQL aplica un comportamiento restrictivo por defecto (no expone filas a los roles clientes hasta definir políticas explícitas).</li>
+      <li><strong>Cláusula <code>USING</code>:</strong> Evalúa una condición booleana sobre las filas existentes en operaciones como <code>SELECT</code>, <code>UPDATE</code> o <code>DELETE</code>.</li>
+      <li><strong>Cláusula <code>WITH CHECK</code>:</strong> Valida las filas que se intentan insertar o modificar en <code>INSERT</code> o <code>UPDATE</code> para asegurar que cumplen las condiciones permitidas.</li>
+      <li><strong>Permisos de rol (<code>GRANT</code>) y mínimo privilegio:</strong> Combinar privilegios de rol con políticas RLS acotadas evita exposiciones innecesarias y mantiene la separación estricta respecto a cualquier clave privilegiada o secreta.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod09-casos">
+    <h3 id="h-mod09-casos">2. Explorador Didáctico de Reglas RLS</h3>
+    <div class="reader-controls" role="group" aria-label="Seleccionar escenario de RLS">
+      <button type="button" class="btn btn-primary" data-rls-key="select-publico">Lectura Pública (SELECT)</button>
+      <button type="button" class="btn btn-secondary" data-rls-key="insert-validado">Inserción Validada (INSERT)</button>
+      <button type="button" class="btn btn-secondary" data-rls-key="denegacion-defecto">Denegación por Defecto</button>
+    </div>
+
+    <div id="mod09-rls-detalle" class="sub-block" aria-live="polite">
+      <h3>Lectura Pública Controlada (SELECT + USING)</h3>
+      <p><strong>Qué hace:</strong> Permite consultar únicamente los registros marcados como activos o aprobados (por ejemplo, <code>activo = true</code> o <code>aprobado = true</code>), filtrando filas no publicadas.</p>
+      <p><strong>Beneficio formativo:</strong> Facilita que estudiantes o visitantes lean catálogos abiertos sin acceder a borradores ni datos internos.</p>
+    </div>
+  </article>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO 10 (AMPLIACIÓN INCREMENTAL): ACCESIBILIDAD PRÁCTICA (WAI-AA /
+     WCAG 2.1 / REAL DECRETO 1112/2018) Y REVISIÓN CON TAW Y WAVE
+     ========================================================================= -->
+<section id="modulo-10-accesibilidad-practica-y-validacion" class="doc-section searchable-block" aria-labelledby="h-mod10-titulo">
+  <h2 id="h-mod10-titulo">Módulo 10 · Accesibilidad Práctica (WAI-AA / WCAG 2.1 / RD 1112/2018)</h2>
+  <p>
+    Este módulo detalla cómo se traducen los criterios de accesibilidad y el <strong>Protocolo de
+    Fácil Visibilidad</strong> en decisiones concretas de diseño y código para el proyecto en
+    <strong>Papitxu1001Dentrix</strong> y <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>).
+  </p>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod10-criterios">
+    <h3 id="h-mod10-criterios">1. Criterios Aplicados en la Interfaz</h3>
+    <ul class="clean-list">
+      <li><strong>Contraste y paletas legibles:</strong> El nivel AA de WCAG 2.1 exige contrastes suficientes para texto y componentes de interfaz (como umbrales de 4.5:1 para texto normal y 3:1 para elementos gráficos/controles adyacentes), reforzados aquí mediante superficies claras e intermedias sin fondos oscuros fatigantes.</li>
+      <li><strong>Teclado y foco visible:</strong> Todos los enlaces, botones, campos y controles deben ser alcanzables por teclado y mostrar un indicador de foco claro (<code>:focus-visible</code>), junto con un salto directo al contenido principal.</li>
+      <li><strong>Regiones dinámicas y ayudas técnicas:</strong> Los mensajes de estado, resultados de búsqueda o respuestas de formularios se asocian con etiquetas y regiones <code>aria-live</code> para facilitar su lectura en lectores de pantalla y líneas Braille, complementados con el lector documental por voz.</li>
+      <li><strong>Auditoría combinada:</strong> Las revisiones automáticas en <strong>TAW</strong> y <strong>WAVE</strong> ayudan a detectar problemas técnicos, pero siempre se complementan con comprobación manual de lectura, estructura de encabezados y teclado.</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-mod10-guia">
+    <h3 id="h-mod10-guia">2. Selector de Criterios de Revisión</h3>
+    <div class="reader-controls" role="group" aria-label="Seleccionar criterio de accesibilidad">
+      <button type="button" class="btn btn-primary" data-acc-key="contraste">Contraste y Visibilidad</button>
+      <button type="button" class="btn btn-secondary" data-acc-key="teclado">Teclado y Foco</button>
+      <button type="button" class="btn btn-secondary" data-acc-key="asistivas">Lectores de Pantalla y Voz</button>
+    </div>
+
+    <div id="mod10-acc-detalle" class="sub-block" aria-live="polite">
+      <h3>Contraste y Fácil Visibilidad</h3>
+      <p>Combina superficies claras e intermedias con texto oscuro bien definido para favorecer la lectura sostenida sin fatiga visual ni pérdida de nitidez al ampliar el texto.</p>
+    </div>
+  </article>
+</section>
+
+
+
+      
+
+
+
+
+
+
+
+
+
+
+<!-- =========================================================================
+     MÓDULO FINAL COMPLEMENTARIO: HORIZONTE A 30 AÑOS (2056), OFICIO
+     ARTESANAL, NUTRICIÓN DIARIA DE MACRO/MICRONUTRIENTES Y CONVERGENCIA
+     TECNOLÓGICA, CIENTÍFICA Y NATURAL (CC BY 4.0 · FÁCIL VISIBILIDAD)
+     ========================================================================= -->
+<section id="modulo-final-horizonte-treinta-anos" class="doc-section searchable-block" aria-labelledby="h-modfinal-titulo">
+  <h2 id="h-modfinal-titulo">Módulo Final · Horizonte a 30 Años: Oficio Artesanal, Nutrición Vital y Convergencia</h2>
+  <p>
+    Este módulo cierra el recorrido formativo y narrativo del proyecto —vinculado a
+    <strong>Papitxu1001Dentrix</strong>, <strong>DigiThinkingers Dentrix Org-Memoria</strong>
+    (<code>salud-con-nutricion-digithinkingers</code>, ID <code>jjesoqawhpjfrygbjynh</code>) y
+    <strong>SaludconNutricion.com</strong> (<em>20017 Altza</em>)— proyectando la mirada treinta años
+    adelante (hacia <strong>2056</strong>) desde la voz serena de quien trabaja con oficio artesanal,
+    aprendizaje continuo y respeto por los ciclos de la vida.
+  </p>
+
+  <blockquote class="quote-callout">
+    «Dentro de treinta años, la verdadera fuerza de un sistema no se medirá solo por la velocidad de
+    sus máquinas, sino por su capacidad de sostener la vida, cuidar el cuerpo y compartir el saber
+    con claridad humana.»
+  </blockquote>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-modfinal-artesania">
+    <h3 id="h-modfinal-artesania">1. La Mirada de un Artesano / Artesana a Treinta Años Vista</h3>
+    <p>
+      Quien aprende un oficio a base de prueba, error, estudio paciente, manos sobre la materia y
+      observación atenta sabe que ninguna obra duradera nace de la prisa. Mirando hacia el año
+      <strong>2056</strong>, la formación acumulada a través de ocupaciones diversas, estudios
+      técnicos, administración, nutrición, trabajo práctico y documentación abierta revela una
+      lección sencilla: la tecnología es como una herramienta de taller. Bien cuidada, calibrada y
+      comprendida, amplía lo que una persona puede construir; descuidada o desconectada de su
+      propósito, se vuelve ruido.
+    </p>
+    <p>
+      En ese horizonte de tres décadas, el artesano o artesana del conocimiento no separa el dato
+      de la responsabilidad, ni el código de la persona que lo lee. Cada esquema, cada tabla y cada
+      página abierta forma parte de un legado vivo que enlaza a los <strong>seres de ayer</strong>
+      (quienes sembraron ideas, oficios y memoria), a los de <strong>hoy</strong> (quienes construyen,
+      cuidan y verifican en el presente) y a los de <strong>mañana</strong> (quienes heredarán y
+      transformarán ese patrimonio).
+    </p>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-modfinal-nutricion">
+    <h3 id="h-modfinal-nutricion">2. Tarea Diaria Nutritiva: Macronutrientes y Micronutrientes en Cada Momento</h3>
+    <p>
+      Ningún oficio, estudio o jornada de creación se sostiene en el vacío: el cuerpo humano es la
+      primera infraestructura que habitamos, y formamos parte de esa misma trama biológica y
+      alimentaria. Por ello, una tarea diaria nutritiva y consciente —adaptada a cada momento del
+      día, a cada esfuerzo físico o mental y a cada situación— resulta indispensable:
+    </p>
+    <ul class="clean-list">
+      <li><strong>Macronutrientes con sentido de ritmo:</strong> Hidratos de carbono complejos de liberación sostenida para la energía cotidiana, proteínas de calidad para el mantenimiento y reparación tisular, y grasas saludables para la estructura celular y el equilibrio metabólico, distribuidos según la actividad y el momento de la jornada.</li>
+      <li><strong>Micronutrientes indispensables en cada etapa:</strong> Vitaminas, minerales e hidratación adecuada que actúan como piezas de precisión en el metabolismo, la función cognitiva, la defensa y la recuperación diaria.</li>
+      <li><strong>Coherencia entre nutrición y estudio:</strong> Comer con pausa, variedad y criterio nutritivo no es un paréntesis ajeno al trabajo o al aprendizaje: es la base silenciosa que permite sostener la atención, la serenidad y la continuidad a lo largo de los años.</li>
+    </ul>
+    <p class="flow-diagram">
+      <strong>Principio Vital Diario:</strong> Nutrición Consciente (Macro + Micronutrientes) + Descanso y Oficio → Claridad Sostenible en Cada Situación
+    </p>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-modfinal-convergencia">
+    <h3 id="h-modfinal-convergencia">3. Tecnología, Ciencia, Naturaleza y Grandes Ecosistemas Digitales</h3>
+    <p>
+      A treinta años vista, el diálogo entre <strong>ciencia</strong>, <strong>naturaleza</strong> y
+      grandes arquitecturas tecnológicas —como las impulsadas por <strong>Microsoft / Grupo Microsoft</strong>,
+      <strong>Google / Grupo Empresarial Google</strong> y <strong>OpenAI</strong>, junto a bases de datos
+      abiertas como <strong>PostgreSQL</strong> y <strong>Supabase</strong>— plantea una exigencia
+      compartida: poner la potencia de cómputo, los modelos, los datos y la investigación al servicio
+      de la comprensión humana, la sostenibilidad ecológica y la equidad en el acceso.
+    </p>
+    <ul class="clean-list">
+      <li><strong>Ciencia y método:</strong> Contrastar hipótesis, medir con rigor, documentar procesos y mantener la curiosidad abierta frente a lo desconocido.</li>
+      <li><strong>Naturaleza y límites reales:</strong> Recordar que toda infraestructura digital depende de energía, materiales, territorio y ciclos naturales que merecen respeto y mesura.</li>
+      <li><strong>Ecosistemas tecnológicos y comunidades:</strong> Aprovechar las capacidades de plataformas abiertas, herramientas de inteligencia artificial y grandes grupos tecnológicos sin perder el criterio propio, la privacidad (<strong>ISO/IEC 27001</strong>), la accesibilidad universal (<strong>WAI-AA / WCAG 2.1 · RD 1112/2018</strong>) ni la apertura del conocimiento (<strong>CC BY 4.0 Internacional</strong>).</li>
+    </ul>
+  </article>
+
+  <article class="sub-block searchable-block" aria-labelledby="h-modfinal-sintesis">
+    <h3 id="h-modfinal-sintesis">4. Cálculo y Síntesis de Continuidad para el Futuro</h3>
+    <ul class="formula-list">
+      <li><strong>Obra Duradera (2056)</strong> = Oficio Artesanal + Ciencia Abierta + Respeto a la Naturaleza</li>
+      <li><strong>Vitalidad Cotidiana</strong> = Macronutrientes + Micronutrientes + Hidratación + Ritmo Adaptado</li>
+      <li><strong>Legado Entre Generaciones</strong> = Memoria de Ayer + Acción de Hoy + Apertura para Mañana</li>
+    </ul>
+  </article>
+</section>
+
+
+
+
+
+
+      
+
+      
+      
+
       <!-- 5. GOBERNANZA, ACCESIBILIDAD Y LICENCIA -->
       <section id="gobernanza-accesibilidad" class="doc-section governance-box" aria-labelledby="h-gobernanza">
         <h2 id="h-gobernanza">Compromiso de Inclusión Digital, Seguridad y Licencia</h2>
@@ -370,6 +1174,775 @@
       </div>
     </div>
   </footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  function esc(v) {
+    const d = document.createElement("div");
+    d.textContent = v == null ? "" : String(v);
+    return d.innerHTML;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const cfg = window.SUPABASE_GUIA_CONFIG || {
+      projectUrl: "https://jjesoqawhpjfrygbjynh.supabase.co",
+      anonKey: "sb_publishable_Az4i_7dIuN7nRGYzROLRKw_EK8pa3m3",
+      enabled: true
+    };
+
+    const statusEl = document.getElementById("mod02-live-status");
+    const metricsEl = document.getElementById("mod02-live-metrics");
+    const fuentesEl = document.getElementById("mod02-fuentes-grid");
+    const listaEl = document.getElementById("mod02-trazabilidad-lista");
+    const formEl = document.getElementById("mod02-trazabilidad-form");
+    const feedbackEl = document.getElementById("mod02-form-feedback");
+
+    if (!statusEl || !cfg.enabled || !cfg.projectUrl || !cfg.anonKey) return;
+
+    const baseUrl = cfg.projectUrl.replace(/\/+$/, "");
+    const headers = {
+      apikey: cfg.anonKey,
+      Authorization: "Bearer " + cfg.anonKey,
+      "Content-Type": "application/json"
+    };
+
+    async function cargarResumen() {
+      if (!metricsEl) return;
+      const r = await fetch(baseUrl + "/rest/v1/rpc/obtener_resumen_mod02_supabase", {
+        method: "POST",
+        headers: headers,
+        body: "{}"
+      });
+      if (!r.ok) throw new Error("RPC HTTP " + r.status);
+      const data = await r.json();
+      metricsEl.innerHTML =
+        "<li><strong>Fuentes abiertas catalogadas:</strong> " + esc(data.total_fuentes_abiertas) + "</li>" +
+        "<li><strong>Registros de trazabilidad:</strong> " + esc(data.total_registros_trazabilidad) + "</li>" +
+        "<li><strong>Hipótesis documentadas:</strong> " + esc(data.total_hipotesis) + "</li>";
+    }
+
+    async function cargarFuentes() {
+      if (!fuentesEl) return;
+      const r = await fetch(
+        baseUrl + "/rest/v1/guia_fuentes_abiertas?select=codigo_fuente,nombre_fuente,categoria_tematica,licencia_o_acceso,url_referencia,utilidad_formativa,ruta_sugerida&activo=eq.true&order=codigo_fuente.asc",
+        { headers: headers }
+      );
+      if (!r.ok) throw new Error("Fuentes HTTP " + r.status);
+      const rows = await r.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        fuentesEl.innerHTML = "<p>Aún no hay fuentes cargadas en guía_fuentes_abiertas.</p>";
+        return;
+      }
+      fuentesEl.innerHTML = rows.map(function (row) {
+        var safeUrl = /^https?:\/\//i.test(row.url_referencia || "") ? row.url_referencia : "#";
+        return (
+          '<article class="info-card">' +
+            '<p class="micro-note"><strong>' + esc(row.codigo_fuente) + '</strong> · ' + esc(row.categoria_tematica) + '</p>' +
+            '<h3>' + esc(row.nombre_fuente) + '</h3>' +
+            '<p>' + esc(row.utilidad_formativa) + '</p>' +
+            '<p class="micro-note"><strong>Licencia/Acceso:</strong> ' + esc(row.licencia_o_acceso) + ' · <strong>Ruta:</strong> ' + esc(row.ruta_sugerida) + '</p>' +
+            '<p><a href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer">Consultar fuente →</a></p>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    async function cargarTrazabilidad() {
+      if (!listaEl) return;
+      const r = await fetch(
+        baseUrl + "/rest/v1/guia_trazabilidad_editorial?select=autor_alias,tipo_registro,version_informe,titulo_nota,contenido,creado_en&aprobado=eq.true&order=creado_en.desc&limit=10",
+        { headers: headers }
+      );
+      if (!r.ok) throw new Error("Trazabilidad HTTP " + r.status);
+      const rows = await r.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        listaEl.innerHTML = "<li>Sin entradas de trazabilidad todavía.</li>";
+        return;
+      }
+      listaEl.innerHTML = rows.map(function (item) {
+        var fecha = new Date(item.creado_en).toLocaleString("es-ES");
+        return (
+          '<li class="sub-block">' +
+            '<p><strong>' + esc(item.titulo_nota) + '</strong> · <span class="dossier-badge">' + esc(item.tipo_registro) + '</span> · <span class="micro-note">' + esc(item.version_informe) + '</span></p>' +
+            '<p>' + esc(item.contenido) + '</p>' +
+            '<p class="micro-note">Por <strong>' + esc(item.autor_alias) + '</strong> · ' + esc(fecha) + '</p>' +
+          '</li>'
+        );
+      }).join("");
+    }
+
+    async function iniciarModulo2() {
+      try {
+        statusEl.textContent = "Consultando fuentes abiertas y trazabilidad editorial en Supabase...";
+        await Promise.all([cargarResumen(), cargarFuentes(), cargarTrazabilidad()]);
+        statusEl.textContent = "Módulo 2 sincronizado en vivo con PostgreSQL (salud-con-nutricion-digithinkingers).";
+      } catch (err) {
+        statusEl.textContent = "Módulo 2 en espera de ejecutar el SQL del Módulo 2 en Supabase (" + err.message + ").";
+      }
+    }
+
+    if (formEl) {
+      formEl.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var autor = (document.getElementById("mod02-autor").value || "").trim();
+        var tipo = (document.getElementById("mod02-tipo").value || "Lectura").trim();
+        var titulo = (document.getElementById("mod02-titulo").value || "").trim();
+        var contenido = (document.getElementById("mod02-contenido").value || "").trim();
+
+        if (autor.length < 2 || titulo.length < 3 || contenido.length < 5) {
+          if (feedbackEl) feedbackEl.textContent = "Revisa los campos (autor mín. 2, título mín. 3 y contenido mín. 5 caracteres).";
+          return;
+        }
+
+        try {
+          if (feedbackEl) feedbackEl.textContent = "Guardando registro de trazabilidad en Supabase...";
+          var res = await fetch(baseUrl + "/rest/v1/guia_trazabilidad_editorial", {
+            method: "POST",
+            headers: Object.assign({}, headers, { Prefer: "return=minimal" }),
+            body: JSON.stringify({
+              autor_alias: autor,
+              tipo_registro: tipo,
+              version_informe: "v1.0-2026-12",
+              titulo_nota: titulo,
+              contenido: contenido
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          document.getElementById("mod02-titulo").value = "";
+          document.getElementById("mod02-contenido").value = "";
+          if (feedbackEl) feedbackEl.textContent = "Registro guardado correctamente en guía_trazabilidad_editorial.";
+          await Promise.all([cargarResumen(), cargarTrazabilidad()]);
+        } catch (err) {
+          if (feedbackEl) feedbackEl.textContent = "No se pudo guardar: " + err.message;
+        }
+      });
+    }
+
+    iniciarModulo2();
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const botones = Array.from(document.querySelectorAll("[data-perfil-ruta]"));
+    const descEl = document.getElementById("mod03-ruta-descripcion");
+    const pasosEl = document.getElementById("mod03-ruta-pasos");
+
+    if (botones.length === 0 || !descEl || !pasosEl) return;
+
+    const rutas = {
+      todos: {
+        desc: "Recorrido activo: Vista completa del informe narrativo, módulos técnicos, dossier original y gobernanza.",
+        pasos: [
+          "<strong>Paso 1:</strong> Revisa Introducción, Filosofía Fundamental y Componentes Tecnológicos en el informe principal.",
+          "<strong>Paso 2:</strong> Consulta Variables, Marcadores, Fórmulas y Potencialidades para Universidades e Investigación.",
+          "<strong>Paso 3:</strong> Examina los Módulos 1 y 2 para entender la conexión real con PostgreSQL / Supabase bajo RLS."
+        ]
+      },
+      estudiante: {
+        desc: "Ruta Estudiante (Bases y APIs): Enfocada en entender PostgreSQL, tablas, REST/GraphQL, JWT y Realtime desde cero.",
+        pasos: [
+          "<strong>1. Base conceptual:</strong> Lee Componentes Tecnológicos (PostgreSQL, Autenticación, APIs Automáticas y Realtime).",
+          "<strong>2. Vocabulario clave:</strong> Repasa Variables Conceptuales (Datos, Usuario, Sesión, Token JWT, Tabla, API, Evento) y Marcadores.",
+          "<strong>3. Práctica guiada:</strong> Observa en el Módulo 1 cómo viaja una petición desde el navegador hasta PostgreSQL."
+        ]
+      },
+      docente: {
+        desc: "Ruta Docente (Didáctica y Rutas): Orientada a estructurar explicaciones, fórmulas conceptuales y actividades de aula.",
+        pasos: [
+          "<strong>1. Marco filosófico:</strong> Toma la idea de herramientas abiertas como caso de estudio de arquitectura modular.",
+          "<strong>2. Apoyo didáctico:</strong> Utiliza las Fórmulas Conceptuales y el lector documental por voz para sesiones formativas.",
+          "<strong>3. Trazabilidad:</strong> Registra guías o observaciones en el cuaderno de trazabilidad del Módulo 2."
+        ]
+      },
+      investigador: {
+        desc: "Ruta Investigador (Datos, RLS y Vectores): Centrada en seguridad por fila, fuentes abiertas, IA vectorial y repositorios.",
+        pasos: [
+          "<strong>1. Aplicaciones académicas:</strong> Revisa el apartado de Universidades y Centros de Investigación.",
+          "<strong>2. Seguridad y auditoría:</strong> Estudia las políticas RLS y la separación de claves bajo ISO/IEC 27001 en el Módulo 1.",
+          "<strong>3. Prospectiva vectorial:</strong> Analiza el Módulo 4 sobre embeddings, búsqueda semántica, RAG y pgvector."
+        ]
+      },
+      ciudadania: {
+        desc: "Ruta Ciudadanía (Salud y Gobierno Abierto): Enfocada en transparencia, divulgación en salud/nutrición y acceso inclusivo.",
+        pasos: [
+          "<strong>1. Servicio público:</strong> Consulta las aplicaciones en Salud, Gobierno Abierto y Educación.",
+          "<strong>2. Fuentes abiertas:</strong> Explora el catálogo de recursos abiertos del Módulo 2 y los enlaces de SaludconNutricion.com.",
+          "<strong>3. Inclusión digital:</strong> Comprueba los criterios de Fácil Visibilidad, WCAG 2.1 / WAI-AA, RD 1112/2018 y CC BY 4.0."
+        ]
+      }
+    };
+
+    botones.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const clave = btn.getAttribute("data-perfil-ruta") || "todos";
+        const ruta = rutas[clave] || rutas.todos;
+
+        botones.forEach(function (b) {
+          const activa = b === btn;
+          b.classList.toggle("btn-primary", activa);
+          b.classList.toggle("btn-secondary", !activa);
+        });
+
+        descEl.textContent = ruta.desc;
+        pasosEl.innerHTML = ruta.pasos.map(function (item) {
+          return "<li>" + item + "</li>";
+        }).join("");
+      });
+    });
+  });
+})();
+</script>
+
+  
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  const CORPUS_CONCEPTUAL = [
+    {
+      tema: "PostgreSQL y APIs Automáticas",
+      ancla: "#componentes-tecnologicos",
+      etiqueta: "Núcleo Relacional · REST / GraphQL",
+      palabras: ["postgresql", "tabla", "api", "rest", "graphql", "base", "datos", "sql", "relacional"],
+      resumen: "Motor central de Supabase que organiza tablas relacionales y facilita endpoints REST y GraphQL sobre datos estructurados."
+    },
+    {
+      tema: "Autenticación, JWT y Seguridad RLS",
+      ancla: "#modulo-01-anatomia-supabase",
+      etiqueta: "Seguridad · ISO/IEC 27001",
+      palabras: ["seguridad", "rls", "permisos", "jwt", "autenticacion", "autorizacion", "rol", "proteger", "privacidad", "27001"],
+      resumen: "Control de acceso y verificación de identidad que protege las filas y operaciones en PostgreSQL bajo políticas de mínimo privilegio."
+    },
+    {
+      tema: "Realtime y Eventos en Tiempo Real",
+      ancla: "#componentes-tecnologicos",
+      etiqueta: "Eventos · WebSockets",
+      palabras: ["realtime", "tiempo", "real", "evento", "insert", "update", "delete", "websocket", "json", "vivo"],
+      resumen: "Difusión de cambios de base de datos (INSERT, UPDATE, DELETE) hacia clientes conectados mediante JSON y WebSockets."
+    },
+    {
+      tema: "Salud, Nutrición, Universidades y Gobierno Abierto",
+      ancla: "#potencialidades-investigacion",
+      etiqueta: "Aplicación Social y Académica",
+      palabras: ["salud", "nutricion", "universidad", "universidades", "investigacion", "gobierno", "abierto", "publicos", "ciencia", "altza"],
+      resumen: "Potencial de infraestructuras abiertas para repositorios científicos, educación, investigación en salud, transparencia y participación ciudadana."
+    },
+    {
+      tema: "Accesibilidad, Fácil Visibilidad y Licencia CC BY 4.0",
+      ancla: "#gobernanza-accesibilidad",
+      etiqueta: "Inclusión · WAI-AA / RD 1112/2018",
+      palabras: ["accesibilidad", "voz", "lector", "braille", "wcag", "wai", "1112", "visibilidad", "licencia", "cc", "idioma"],
+      resumen: "Criterios de lectura cómoda, navegación por teclado, lectura en voz alta, compatibilidad con líneas Braille y reutilización abierta CC BY 4.0."
+    },
+    {
+      tema: "Vectores, Embeddings, RAG y pgvector",
+      ancla: "#modulo-04-laboratorio-pgvector",
+      etiqueta: "IA Vectorial · Recuperación Contextual",
+      palabras: ["vector", "vectores", "embedding", "embeddings", "semantica", "rag", "ia", "inteligencia", "artificial", "pgvector", "contexto"],
+      resumen: "Representación matemática del significado y recuperación contextual para búsquedas semánticas y asistentes informativos."
+    }
+  ];
+
+  function normalizar(texto) {
+    return (texto || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function escapar(texto) {
+    const d = document.createElement("div");
+    d.textContent = texto == null ? "" : String(texto);
+    return d.innerHTML;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("mod04-consulta-semantica");
+    const boton = document.getElementById("mod04-btn-explorar");
+    const estado = document.getElementById("mod04-estado");
+    const contenedor = document.getElementById("mod04-resultados");
+
+    if (!input || !boton || !estado || !contenedor) return;
+
+    function evaluarAfinidad() {
+      const consultaLimpia = normalizar(input.value);
+      const tokens = consultaLimpia.split(/[^a-z0-9]+/).filter(function (t) {
+        return t.length >= 2;
+      });
+
+      const puntuados = CORPUS_CONCEPTUAL.map(function (item) {
+        let puntaje = 0;
+        const textoItem = normalizar(item.tema + " " + item.resumen);
+
+        tokens.forEach(function (tok) {
+          if (item.palabras.indexOf(tok) !== -1) {
+            puntaje += 3;
+          } else if (textoItem.indexOf(tok) !== -1) {
+            puntaje += 1;
+          }
+        });
+
+        return { item: item, puntaje: puntaje };
+      });
+
+      puntuados.sort(function (a, b) {
+        return b.puntaje - a.puntaje;
+      });
+
+      const conCoincidencia = tokens.length > 0
+        ? puntuados.filter(function (x) { return x.puntaje > 0; })
+        : puntuados.slice(0, 3);
+
+      const listaMostrar = (conCoincidencia.length > 0 ? conCoincidencia : puntuados.slice(0, 3)).slice(0, 3);
+
+      estado.textContent = tokens.length > 0
+        ? "Mostrando los " + listaMostrar.length + " bloques con mayor afinidad temática para: \"" + input.value.trim() + "\"."
+        : "Mostrando ejemplos de bloques temáticos principales del informe.";
+
+      contenedor.innerHTML = listaMostrar.map(function (entry) {
+        const it = entry.item;
+        return (
+          '<article class="info-card">' +
+            '<p class="micro-note"><strong>' + escapar(it.etiqueta) + '</strong> · Afinidad conceptual: ' + escapar(entry.puntaje) + '</p>' +
+            '<h3>' + escapar(it.tema) + '</h3>' +
+            '<p>' + escapar(it.resumen) + '</p>' +
+            '<p><a href="' + escapar(it.ancla) + '">Ir al bloque relacionado →</a></p>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    boton.addEventListener("click", evaluarAfinidad);
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        evaluarAfinidad();
+      }
+    });
+
+    evaluarAfinidad();
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <script>
+(function () {
+  "use strict";
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const checks = Array.from(document.querySelectorAll(".mod05-check"));
+    const salida = document.getElementById("mod05-progreso");
+
+    if (checks.length === 0 || !salida) return;
+
+    function actualizarProgreso() {
+      const total = checks.length;
+      const marcados = checks.filter(function (c) { return c.checked; }).length;
+      const porcentaje = Math.round((marcados / total) * 100);
+      salida.textContent =
+        "Verificación completada: " + marcados + " de " + total + " criterios marcados (" + porcentaje + " %).";
+    }
+
+    checks.forEach(function (chk) {
+      chk.addEventListener("change", actualizarProgreso);
+    });
+
+    actualizarProgreso();
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  const FORMULAS_INFO = {
+    conocimiento: {
+      titulo: "Conocimiento = Datos + Contexto",
+      texto: "Un registro aislado en una tabla es solo un dato; cobra sentido formativo o científico cuando se vincula con su origen, fecha, ámbito temático, metodología y licencia abierta."
+    },
+    utilidad: {
+      titulo: "Utilidad = Información × Accesibilidad",
+      texto: "Si la información técnica o educativa no es legible, navegable con teclado, compatible con lectores de pantalla o comprensible, su alcance real se reduce drásticamente."
+    },
+    innovacion: {
+      titulo: "Innovación = Tecnología × Comunidad",
+      texto: "Las herramientas abiertas —como PostgreSQL, Supabase y los repositorios en GitHub— crecen cuando estudiantes, docentes, investigadores y ciudadanía comparten mejoras y verificaciones."
+    },
+    ia: {
+      titulo: "Inteligencia Artificial = Datos + Modelos + Recuperación Contextual",
+      texto: "La utilidad de los vectores y embeddings en investigación, salud o educación depende de contar con fuentes fiables, estructura clara y recuperación contextual verificable."
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const botones = Array.from(document.querySelectorAll("[data-formula-key]"));
+    const panel = document.getElementById("mod06-formula-detalle");
+
+    if (botones.length === 0 || !panel) return;
+
+    botones.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const clave = btn.getAttribute("data-formula-key");
+        const item = FORMULAS_INFO[clave] || FORMULAS_INFO.conocimiento;
+
+        botones.forEach(function (b) {
+          const activa = b === btn;
+          b.classList.toggle("btn-primary", activa);
+          b.classList.toggle("btn-secondary", !activa);
+        });
+
+        panel.innerHTML =
+          "<h3>" + item.titulo + "</h3>" +
+          "<p>" + item.texto + "</p>";
+      });
+    });
+  });
+})();
+</script>  
+
+
+
+
+
+
+  
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  const AMBITOS_DATOS = [
+    {
+      clave: "universidad",
+      sector: "Universidades e Investigación",
+      titulo: "Repositorios Científicos, Catálogos y Docencia",
+      descripcion: "Organización de conjuntos de datos, documentación técnica, ejercicios guiados y recursos abiertos con citación clara y trazabilidad de versiones."
+    },
+    {
+      clave: "salud",
+      sector: "Salud y Nutrición",
+      titulo: "Divulgación Rigurosa y Recursos Estructurados",
+      descripcion: "Presentación clara de contenidos educativos y nutricionales bajo el Protocolo de Fácil Visibilidad, evitando sobrecarga visual y facilitando la lectura."
+    },
+    {
+      clave: "gobierno",
+      sector: "Gobierno Abierto",
+      titulo: "Transparencia, Estándares Públicos y Accesibilidad",
+      descripcion: "Alineación con criterios de accesibilidad web (WAI-AA / WCAG 2.1 y Real Decreto 1112/2018) y reutilización responsable de información pública."
+    },
+    {
+      clave: "memoria",
+      sector: "Memoria y Ecosistema Local",
+      titulo: "Archivo Documental y Coherencia entre Soportes",
+      descripcion: "Coordinación entre documentos originales (.docx y .Pdf), páginas HTML, esquemas PostgreSQL y repositorios de GitHub (Papitxu1001Dentrix) y SaludconNutricion.com."
+    }
+  ];
+
+  function escMod7(v) {
+    const d = document.createElement("div");
+    d.textContent = v == null ? "" : String(v);
+    return d.innerHTML;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const botones = Array.from(document.querySelectorAll("[data-ambito-key]"));
+    const grid = document.getElementById("mod07-ambitos-grid");
+
+    if (botones.length === 0 || !grid) return;
+
+    function pintarAmbitos(claveActiva) {
+      const filtrados = (!claveActiva || claveActiva === "todos")
+        ? AMBITOS_DATOS
+        : AMBITOS_DATOS.filter(function (a) { return a.clave === claveActiva; });
+
+      grid.innerHTML = filtrados.map(function (item) {
+        return (
+          '<article class="info-card">' +
+            '<p class="micro-note"><strong>' + escMod7(item.sector) + '</strong></p>' +
+            '<h3>' + escMod7(item.titulo) + '</h3>' +
+            '<p>' + escMod7(item.descripcion) + '</p>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    botones.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const clave = btn.getAttribute("data-ambito-key") || "todos";
+        botones.forEach(function (b) {
+          const esActiva = b === btn;
+          b.classList.toggle("btn-primary", esActiva);
+          b.classList.toggle("btn-secondary", !esActiva);
+        });
+        pintarAmbitos(clave);
+      });
+    });
+
+    pintarAmbitos("todos");
+  });
+})();
+</script>
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  const OPERACIONES_INFO = {
+    "get-recursos": {
+      titulo: "GET · Consulta de Recursos Activos",
+      ruta: "/rest/v1/guia_supabase_recursos?select=codigo,categoria,titulo,descripcion&activo=eq.true&order=codigo.asc",
+      proposito: "Recupera únicamente los recursos marcados como activos (activo = true) respetando la política de lectura pública en RLS.",
+      diagnostico: "Si devuelve 404, comprueba que el script SQL que crea guia_supabase_recursos ya se haya ejecutado en el SQL Editor del proyecto."
+    },
+    "post-rpc": {
+      titulo: "POST · Ejecución de Función RPC de Resumen",
+      ruta: "/rest/v1/rpc/obtener_resumen_guia_supabase",
+      proposito: "Ejecuta una función almacenada en PostgreSQL para devolver métricas agregadas en formato JSONB sin duplicar lógica en el navegador.",
+      diagnostico: "Si devuelve 404, verifica que la función obtener_resumen_guia_supabase() esté creada y tenga permiso EXECUTE para anon y authenticated."
+    },
+    "post-nota": {
+      titulo: "POST · Inserción Controlada en Cuaderno Colaborativo",
+      ruta: "/rest/v1/guia_supabase_aportaciones",
+      proposito: "Envía un objeto JSON (autor_alias, ambito, mensaje) que debe cumplir las restricciones CHECK de longitud y la política WITH CHECK de RLS.",
+      diagnostico: "Si devuelve 401 o 403, revisa la política RLS de INSERT en guia_supabase_aportaciones y confirma que se usa la clave pública publishable válida."
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const botones = Array.from(document.querySelectorAll("[data-op-key]"));
+    const panel = document.getElementById("mod08-op-detalle");
+
+    if (botones.length === 0 || !panel) return;
+
+    botones.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const clave = btn.getAttribute("data-op-key");
+        const op = OPERACIONES_INFO[clave] || OPERACIONES_INFO["get-recursos"];
+
+        botones.forEach(function (b) {
+          const activa = b === btn;
+          b.classList.toggle("btn-primary", activa);
+          b.classList.toggle("btn-secondary", !activa);
+        });
+
+        panel.innerHTML =
+          "<h3>" + op.titulo + "</h3>" +
+          "<p><strong>Ruta conceptual:</strong> <code>" + op.ruta + "</code></p>" +
+          "<p><strong>Propósito:</strong> " + op.proposito + "</p>" +
+          "<p><strong>Diagnóstico:</strong> " + op.diagnostico + "</p>";
+      });
+    });
+  });
+})();
+</script>
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  const ESCENARIOS_RLS = {
+    "select-publico": {
+      titulo: "Lectura Pública Controlada (SELECT + USING)",
+      queHace: "Permite consultar únicamente los registros marcados como activos o aprobados (por ejemplo, activo = true o aprobado = true), filtrando filas no publicadas.",
+      beneficio: "Facilita que estudiantes o visitantes lean catálogos abiertos sin acceder a borradores ni datos internos."
+    },
+    "insert-validado": {
+      titulo: "Inserción Validada en Cuaderno / Trazabilidad (INSERT + WITH CHECK)",
+      queHace: "Comprueba que la nueva fila cumple los requisitos definidos (como longitudes de texto y valores permitidos) antes de aceptarla en la tabla.",
+      beneficio: "Evita entradas vacías o fuera de formato y mantiene el cuaderno colaborativo ordenado y auditable."
+    },
+    "denegacion-defecto": {
+      titulo: "Denegación por Defecto al Activar RLS",
+      queHace: "Al activar Row Level Security en una tabla sin políticas que concedan acceso, las consultas desde roles clientes no devuelven filas ni permiten escrituras no autorizadas.",
+      beneficio: "Obliga a diseñar cada permiso de forma explícita conforme al principio de mínimo privilegio (ISO/IEC 27001)."
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const botones = Array.from(document.querySelectorAll("[data-rls-key]"));
+    const panel = document.getElementById("mod09-rls-detalle");
+
+    if (botones.length === 0 || !panel) return;
+
+    botones.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const clave = btn.getAttribute("data-rls-key") || "select-publico";
+        const item = ESCENARIOS_RLS[clave] || ESCENARIOS_RLS["select-publico"];
+
+        botones.forEach(function (b) {
+          const activa = b === btn;
+          b.classList.toggle("btn-primary", activa);
+          b.classList.toggle("btn-secondary", !activa);
+        });
+
+        panel.innerHTML =
+          "<h3>" + item.titulo + "</h3>" +
+          "<p><strong>Qué hace:</strong> " + item.queHace + "</p>" +
+          "<p><strong>Beneficio formativo:</strong> " + item.beneficio + "</p>";
+      });
+    });
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  const CRITERIOS_ACC = {
+    contraste: {
+      titulo: "Contraste y Fácil Visibilidad",
+      texto: "Combina superficies claras e intermedias con texto oscuro bien definido para favorecer la lectura sostenida sin fatiga visual ni pérdida de nitidez al ampliar el texto."
+    },
+    teclado: {
+      titulo: "Navegación por Teclado y Foco Visible",
+      texto: "Garantiza que cada enlace, botón, selector y formulario pueda recorrerse con Tab y activarse con Enter o Espacio, mostrando un contorno visible al recibir el foco."
+    },
+    asistivas: {
+      titulo: "Lectores de Pantalla, Líneas Braille y Voz",
+      texto: "Utiliza etiquetas semánticas, encabezados ordenados, atributos aria-live para cambios de estado y lector documental integrado para ampliar las vías de acceso al contenido."
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const botones = Array.from(document.querySelectorAll("[data-acc-key]"));
+    const panel = document.getElementById("mod10-acc-detalle");
+
+    if (botones.length === 0 || !panel) return;
+
+    botones.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const clave = btn.getAttribute("data-acc-key") || "contraste";
+        const item = CRITERIOS_ACC[clave] || CRITERIOS_ACC.contraste;
+
+        botones.forEach(function (b) {
+          const activa = b === btn;
+          b.classList.toggle("btn-primary", activa);
+          b.classList.toggle("btn-secondary", !activa);
+        });
+
+        panel.innerHTML =
+          "<h3>" + item.titulo + "</h3>" +
+          "<p>" + item.texto + "</p>";
+      });
+    });
+  });
+})();
+</script>
+
+
+
+
+
+  
+  
 
   <!-- Motor interactivo principal -->
   <script src="assets/js/app.js" defer></script>
