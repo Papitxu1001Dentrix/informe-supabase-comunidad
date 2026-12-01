@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light-visibility">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Verificación real de todas las nuevas implementaciones del proyecto Supabase, PostgreSQL, accesibilidad WAI-AA / RD 1112/2018, ISO/IEC 27001 y CC BY 4.0." />
+  <title>Verificación Real de Implementaciones | Papitxu1001Dentrix &amp; SaludconNutricion.com</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fa;
+      --bg-surface: #ffffff;
+      --bg-soft: #eef3f8;
+      --bg-tint: #e3ecf5;
+      --text-primary: #142230;
+      --text-secondary: #2c3e50;
+      --brand-primary: #0f4c81;
+      --brand-accent: #136f63;
+      --border-subtle: #c8d6e5;
+      --focus-ring: #d97706;
+      --ok-bg: #e6f4ea;
+      --ok-fg: #137333;
+      --warn-bg: #fef7e0;
+      --warn-fg: #8a5300;
+      --err-bg: #fce8e6;
+      --err-fg: #b31412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      padding: 1.5rem;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 1rem;
+      z-index: 1000;
+      background: var(--brand-primary);
+      color: #ffffff;
+      padding: 0.7rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 1rem; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+    header, section, footer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.35rem;
+    }
+    h1, h2 { margin-top: 0; color: var(--brand-primary); }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 1rem 0; }
+    button {
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 0.58rem 1rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--brand-primary); color: #ffffff; }
+    .btn-secondary { background: var(--bg-soft); color: var(--text-primary); border-color: var(--border-subtle); }
+    .input-inline {
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 0.52rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      min-width: 290px;
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--border-subtle); padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--bg-soft); color: var(--brand-primary); }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .PASS { background: var(--ok-bg); color: var(--ok-fg); }
+    .WARN, .INFO { background: var(--warn-bg); color: var(--warn-fg); }
+    .FAIL { background: var(--err-bg); color: var(--err-fg); }
+    pre {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+    .micro { font-size: 0.85rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-verificacion">Saltar a la verificación real</a>
+
+  <header role="banner">
+    <p class="micro"><strong>Protocolo Fácil Visibilidad · WAI-AA / WCAG 2.1 · RD 1112/2018 · ISO/IEC 27001 · CC BY 4.0</strong></p>
+    <h1>Verificación Real de Todas las Nuevas Implementaciones</h1>
+    <p>
+      <strong>Cuenta GitHub:</strong> Papitxu1001Dentrix ·
+      <strong>Organización:</strong> DigiThinkingers Dentrix Org-Memoria ·
+      <strong>Proyecto:</strong> salud-con-nutricion-digithinkingers (<code>jjesoqawhpjfrygbjynh</code>) ·
+      <strong>Portal:</strong> <a href="https://www.saludconnutricion.com/" target="_blank" rel="noopener noreferrer">SaludconNutricion.com</a> (<em>20017 Altza</em>)
+    </p>
+
+    <div class="actions" role="group" aria-label="Acciones de verificación real">
+      <button type="button" id="btn-ejecutar-todo" class="btn-primary">Ejecutar Verificación Real Completa</button>
+      <button type="button" id="btn-probar-insercion" class="btn-secondary">Probar Inserción/Lectura en Trazabilidad</button>
+      <button type="button" id="btn-copiar-reporte" class="btn-secondary">Copiar Reporte JSON</button>
+      <a href="../index.html" class="btn-secondary" style="text-decoration:none;padding:0.58rem 1rem;border-radius:8px;display:inline-block;">Volver a index.html</a>
+      <a href="../protocolos-y-futuro-supabase.html" class="btn-secondary" style="text-decoration:none;padding:0.58rem 1rem;border-radius:8px;display:inline-block;">Abrir Protocolos y Futuro</a>
+    </div>
+
+    <p>
+      <label for="ruta-html-objetivo"><strong>Ruta o URL del HTML a inspeccionar en DOM:</strong></label>
+      <input id="ruta-html-objetivo" type="text" class="input-inline" value="../index.html" />
+      <span class="micro">Si abres este archivo por <code>file://</code>, el navegador puede restringir leer otro archivo local por <code>fetch</code>; si lo sirves por HTTP/HTTPS o GitHub Pages, inspeccionará el DOM real del HTML.</span>
+    </p>
+
+    <p id="estado-verificacion" aria-live="polite"><strong>Estado:</strong> Listo para ejecutar comprobaciones reales en vivo.</p>
+  </header>
+
+  <main id="main-verificacion" tabindex="-1">
+    <section aria-labelledby="h-tabla-pruebas">
+      <h2 id="h-tabla-pruebas">Resultados de Comprobación Real por Característica</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Característica / Implementación</th>
+            <th>Estado</th>
+            <th>Resultado y Evidencia</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-resultados"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="h-json-reporte">
+      <h2 id="h-json-reporte">Evidencia Estructurada (JSON)</h2>
+      <pre id="salida-json"></pre>
+    </section>
+  </main>
+
+  <footer role="contentinfo" class="micro">
+    <p><strong>Autoría:</strong> Juan Daniel Blázquez Antón (Dentrix / Papitxu1001Dentrix) · <strong>Licencia:</strong> CC BY 4.0 Internacional · <strong>Hora local:</strong> <span id="reloj-verificacion"></span></p>
+  </footer>
+
+  <script src="../assets/js/supabase-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const SUPABASE_URL_DEFAULT = "https://jjesoqawhpjfrygbjynh.supabase.co";
+      const PUBLISHABLE_KEY_DEFAULT = "sb_publishable_Az4i_7dIuN7nRGYzROLRKw_EK8pa3m3";
+
+      const MODULOS_Y_CONTROLES = [
+        "modulo-01-anatomia-supabase",
+        "modulo-02-fuentes-y-trazabilidad",
+        "modulo-03-recorridos-y-versionado",
+        "modulo-04-laboratorio-pgvector",
+        "modulo-05-auditoria-iso-accesibilidad",
+        "modulo-06-indices-pgvector-y-flujo-datos",
+        "modulo-07-arquitectura-datos-abiertos",
+        "modulo-08-operaciones-postgrest-y-rpc",
+        "modulo-09-politicas-rls-y-defensa-en-profundundidad",
+        "modulo-10-accesibilidad-practica-y-validacion",
+        "modulo-final-horizonte-treinta-anos",
+        "mod02-trazabilidad-form",
+        "mod04-consulta-semantica",
+        "mod06-formula-detalle",
+        "mod07-ambitos-grid",
+        "mod08-op-detalle",
+        "mod09-rls-detalle",
+        "mod10-acc-detalle"
+      ];
+
+      const tbody = document.getElementById("cuerpo-resultados");
+      const jsonOut = document.getElementById("salida-json");
+      const estadoEl = document.getElementById("estado-verificacion");
+      const btnTodo = document.getElementById("btn-ejecutar-todo");
+      const btnInsercion = document.getElementById("btn-probar-insercion");
+      const btnCopiar = document.getElementById("btn-copiar-reporte");
+      const inputRuta = document.getElementById("ruta-html-objetivo");
+      const relojEl = document.getElementById("reloj-verificacion");
+
+      let ultimoReporte = null;
+
+      function actualizarReloj() {
+        if (relojEl) {
+          relojEl.textContent = new Date().toLocaleString("es-ES");
+        }
+      }
+      actualizarReloj();
+      window.setInterval(actualizarReloj, 1000);
+
+      function obtenerConfig() {
+        const cfg = window.SUPABASE_GUIA_CONFIG || {};
+        const url = (cfg.projectUrl || SUPABASE_URL_DEFAULT).replace(/\/+$/, "");
+        const key = cfg.anonKey || PUBLISHABLE_KEY_DEFAULT;
+        const tieneSecreta = /service_role|secret_/i.test(key);
+        return { url: url, key: key, tieneSecreta: tieneSecreta };
+      }
+
+      function pintarResultados(items) {
+        tbody.innerHTML = items.map(function (r) {
+          return (
+            "<tr>" +
+              "<td><strong>" + r.codigo + "</strong></td>" +
+              "<td>" + r.caracteristica + "</td>" +
+              "<td><span class=\"badge " + r.estado + "\">" + r.estado + "</span></td>" +
+              "<td>" + r.detalle + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        ultimoReporte = {
+          verificado_en_utc: new Date().toISOString(),
+          github_account: "Papitxu1001Dentrix",
+          supabase_organization: "DigiThinkingers Dentrix Org-Memoria",
+          supabase_project: "salud-con-nutricion-digithinkingers",
+          supabase_project_id: "jjesoqawhpjfrygbjynh",
+          portal: "https://www.saludconnutricion.com/",
+          resultados: items
+        };
+
+        jsonOut.textContent = JSON.stringify(ultimoReporte, null, 2);
+      }
+
+      async function ejecutarVerificacionCompleta() {
+        const resultados = [];
+        const cfg = obtenerConfig();
+        estadoEl.innerHTML = "<strong>Estado:</strong> Ejecutando comprobaciones reales en vivo...";
+
+        // 1. Credenciales públicas y política ISO/IEC 27001
+        const urlValida = cfg.url === SUPABASE_URL_DEFAULT;
+        const keyValida = typeof cfg.key === "string" && cfg.key.startsWith("sb_publishable_") && !cfg.tieneSecreta;
+        resultados.push({
+          codigo: "VER-01",
+          caracteristica: "Configuración Supabase y Seguridad ISO/IEC 27001 (sin clave secreta)",
+          estado: (urlValida && keyValida) ? "PASS" : "FAIL",
+          detalle: "URL=" + cfg.url + " | Clave pública válida=" + keyValida + " | Sin clave secreta expuesta=" + (!cfg.tieneSecreta)
+        });
+
+        const headers = {
+          apikey: cfg.key,
+          Authorization: "Bearer " + cfg.key,
+          "Content-Type": "application/json"
+        };
+
+        // 2. Tabla base guia_supabase_recursos
+        try {
+          const rBase = await fetch(cfg.url + "/rest/v1/guia_supabase_recursos?select=codigo,titulo&limit=5", { headers: headers });
+          const txtBase = await rBase.text();
+          resultados.push({
+            codigo: "VER-02",
+            caracteristica: "Tabla base public.guia_supabase_recursos (PostgREST GET)",
+            estado: rBase.ok ? "PASS" : "WARN",
+            detalle: "HTTP " + rBase.status + " — " + txtBase.slice(0, 220)
+          });
+        } catch (e) {
+          resultados.push({
+            codigo: "VER-02",
+            caracteristica: "Tabla base public.guia_supabase_recursos (PostgREST GET)",
+            estado: "FAIL",
+            detalle: "Error de red/CORS al consultar Supabase: " + e.message
+          });
+        }
+
+        // 3. RPC base obtener_resumen_guia_supabase
+        try {
+          const rRpc1 = await fetch(cfg.url + "/rest/v1/rpc/obtener_resumen_guia_supabase", {
+            method: "POST",
+            headers: headers,
+            body: "{}"
+          });
+          const txtRpc1 = await rRpc1.text();
+          resultados.push({
+            codigo: "VER-03",
+            caracteristica: "Función RPC obtener_resumen_guia_supabase()",
+            estado: rRpc1.ok ? "PASS" : "WARN",
+            detalle: "HTTP " + rRpc1.status + " — " + txtRpc1.slice(0, 220)
+          });
+        } catch (e) {
+          resultados.push({
+            codigo: "VER-03",
+            caracteristica: "Función RPC obtener_resumen_guia_supabase()",
+            estado: "FAIL",
+            detalle: "Error al invocar RPC: " + e.message
+          });
+        }
+
+        // 4. Nueva tabla Módulo 2: guia_fuentes_abiertas
+        try {
+          const rFuentes = await fetch(cfg.url + "/rest/v1/guia_fuentes_abiertas?select=codigo_fuente,nombre_fuente&activo=eq.true&order=codigo_fuente.asc", { headers: headers });
+          const txtFuentes = await rFuentes.text();
+          resultados.push({
+            codigo: "VER-04",
+            caracteristica: "Nueva tabla Módulo 2: public.guia_fuentes_abiertas",
+            estado: rFuentes.ok ? "PASS" : "WARN",
+            detalle: "HTTP " + rFuentes.status + " — " + txtFuentes.slice(0, 240)
+          });
+        } catch (e) {
+          resultados.push({
+            codigo: "VER-04",
+            caracteristica: "Nueva tabla Módulo 2: public.guia_fuentes_abiertas",
+            estado: "FAIL",
+            detalle: "Error al consultar guia_fuentes_abiertas: " + e.message
+          });
+        }
+
+        // 5. Nueva tabla Módulo 2: guia_trazabilidad_editorial
+        try {
+          const rTraz = await fetch(cfg.url + "/rest/v1/guia_trazabilidad_editorial?select=id,tipo_registro,titulo_nota&aprobado=eq.true&limit=5", { headers: headers });
+          const txtTraz = await rTraz.text();
+          resultados.push({
+            codigo: "VER-05",
+            caracteristica: "Nueva tabla Módulo 2: public.guia_trazabilidad_editorial",
+            estado: rTraz.ok ? "PASS" : "WARN",
+            detalle: "HTTP " + rTraz.status + " — " + txtTraz.slice(0, 240)
+          });
+        } catch (e) {
+          resultados.push({
+            codigo: "VER-05",
+            caracteristica: "Nueva tabla Módulo 2: public.guia_trazabilidad_editorial",
+            estado: "FAIL",
+            detalle: "Error al consultar guia_trazabilidad_editorial: " + e.message
+          });
+        }
+
+        // 6. Nueva RPC Módulo 2: obtener_resumen_mod02_supabase
+        try {
+          const rRpc2 = await fetch(cfg.url + "/rest/v1/rpc/obtener_resumen_mod02_supabase", {
+            method: "POST",
+            headers: headers,
+            body: "{}"
+          });
+          const txtRpc2 = await rRpc2.text();
+          resultados.push({
+            codigo: "VER-06",
+            caracteristica: "Nueva RPC Módulo 2: obtener_resumen_mod02_supabase()",
+            estado: rRpc2.ok ? "PASS" : "WARN",
+            detalle: "HTTP " + rRpc2.status + " — " + txtRpc2.slice(0, 240)
+          });
+        } catch (e) {
+          resultados.push({
+            codigo: "VER-06",
+            caracteristica: "Nueva RPC Módulo 2: obtener_resumen_mod02_supabase()",
+            estado: "FAIL",
+            detalle: "Error al invocar obtener_resumen_mod02_supabase(): " + e.message
+          });
+        }
+
+        // 7. Inspección real del HTML objetivo (si es accesible vía fetch HTTP/HTTPS)
+        const rutaObjetivo = (inputRuta && inputRuta.value.trim()) || "../index.html";
+        try {
+          const respHtml = await fetch(rutaObjetivo);
+          if (!respHtml.ok) throw new Error("HTTP " + respHtml.status);
+          const htmlTexto = await respHtml.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(htmlTexto, "text/html");
+
+          const encontrados = MODULOS_Y_CONTROLES.filter(function (id) {
+            return Boolean(doc.getElementById(id));
+          });
+          const faltantes = MODULOS_Y_CONTROLES.filter(function (id) {
+            return !doc.getElementById(id);
+          });
+          const tieneEnlaceComplementario = Boolean(doc.querySelector('a[href="protocolos-y-futuro-supabase.html"]'));
+          const tieneLicenciaCC = /CC BY 4\.0/i.test(htmlTexto);
+          const tieneAccesibilidad = /WAI-AA|WCAG 2\.1|1112\/2018/i.test(htmlTexto);
+
+          resultados.push({
+            codigo: "VER-07",
+            caracteristica: "Integridad DOM de Módulos y Controles en " + rutaObjetivo,
+            estado: faltantes.length === 0 ? "PASS" : "WARN",
+            detalle: "Encontrados " + encontrados.length + "/" + MODULOS_Y_CONTROLES.length + " identificadores clave. Faltantes: " + (faltantes.length ? faltantes.join(", ") : "ninguno")
+          });
+
+          resultados.push({
+            codigo: "VER-08",
+            caracteristica: "Enlace a HTML Complementario, Accesibilidad (WAI-AA/RD 1112) y CC BY 4.0",
+            estado: (tieneEnlaceComplementario && tieneLicenciaCC && tieneAccesibilidad) ? "PASS" : "WARN",
+            detalle: "Enlace complementario=" + tieneEnlaceComplementario + " | Accesibilidad=" + tieneAccesibilidad + " | CC BY 4.0=" + tieneLicenciaCC
+          });
+        } catch (e) {
+          resultados.push({
+            codigo: "VER-07",
+            caracteristica: "Inspección DOM de " + rutaObjetivo,
+            estado: "INFO",
+            detalle: "No se pudo leer " + rutaObjetivo + " mediante fetch (" + e.message + "). Si abres este archivo por file://, ábrelo mediante servidor local o GitHub Pages para auditar el DOM automáticamente."
+          });
+        }
+
+        // 8. Capacidades nativas de accesibilidad e idioma en navegador
+        resultados.push({
+          codigo: "VER-09",
+          caracteristica: "Capacidades del Navegador (Web Speech API, Idioma y Zona Horaria)",
+          estado: "PASS",
+          detalle: "Idioma=" + navigator.language + " | Zona=" + Intl.DateTimeFormat().resolvedOptions().timeZone + " | speechSynthesis=" + ("speechSynthesis" in window)
+        });
+
+        const okCount = resultados.filter(function (x) { return x.estado === "PASS"; }).length;
+        estadoEl.innerHTML = "<strong>Estado:</strong> Verificación completada — " + okCount + " de " + resultados.length + " comprobaciones en PASS.";
+        pintarResultados(resultados);
+      }
+
+      async function probarInsercionTrazabilidad() {
+        const cfg = obtenerConfig();
+        estadoEl.innerHTML = "<strong>Estado:</strong> Enviando prueba de escritura RLS a guia_trazabilidad_editorial...";
+        try {
+          const payload = {
+            autor_alias: "Verificador-Dentrix",
+            tipo_registro: "Revision",
+            version_informe: "v1.0-2026-12",
+            titulo_nota: "Comprobación real de RLS y lectura en guía",
+            contenido: "Prueba automática de inserción y consulta en public.guia_trazabilidad_editorial desde verificación real."
+          };
+
+          const resInsert = await fetch(cfg.url + "/rest/v1/guia_trazabilidad_editorial", {
+            method: "POST",
+            headers: {
+              apikey: cfg.key,
+              Authorization: "Bearer " + cfg.key,
+              "Content-Type": "application/json",
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const dataInsert = await resInsert.text();
+          estadoEl.innerHTML = "<strong>Estado:</strong> Respuesta de inserción RLS — HTTP " + resInsert.status + ": " + dataInsert.slice(0, 220);
+          await ejecutarVerificacionCompleta();
+        } catch (e) {
+          estadoEl.innerHTML = "<strong>Estado:</strong> Error en prueba de inserción RLS: " + e.message;
+        }
+      }
+
+      btnTodo.addEventListener("click", ejecutarVerificacionCompleta);
+      btnInsercion.addEventListener("click", probarInsercionTrazabilidad);
+      btnCopiar.addEventListener("click", async function () {
+        if (!ultimoReporte) return;
+        const txt = JSON.stringify(ultimoReporte, null, 2);
+        try {
+          await navigator.clipboard.writeText(txt);
+          estadoEl.innerHTML = "<strong>Estado:</strong> Reporte JSON copiado al portapapeles.";
+        } catch (_e) {
+          estadoEl.innerHTML = "<strong>Estado:</strong> Reporte JSON listo en el cuadro inferior.";
+        }
+      });
+
+      pintarResultados([
+        {
+          codigo: "LISTO",
+          caracteristica: "Suite de Verificación Real de Nuevas Implementaciones",
+          estado: "INFO",
+          detalle: "Pulsa «Ejecutar Verificación Real Completa» para comprobar en vivo Supabase, tablas del Módulo 2, RPC, DOM y navegador."
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>
